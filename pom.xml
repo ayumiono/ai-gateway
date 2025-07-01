@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>com.mysteel</groupId>
+		<artifactId>mysteel-public-parent</artifactId>
+		<version>2.0.0-SNAPSHOT</version>
+	</parent>
+
+	<groupId>com.mysteel.ai</groupId>
+	<artifactId>mysteel-ai-gateway</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>mysteel-ai-gateway</name>
+	<description>Demo project for Spring Boot</description>
+
+	<properties>
+		<java.version>1.8</java.version>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+		<start-class>com.banksteel.boot.Main</start-class>
+		<spring.boot.version>2.7.18</spring.boot.version>
+	</properties>
+
+	<dependencies>
+		<dependency>
+			<groupId>com.mysteel.armoury</groupId>
+			<artifactId>armoury-component-boneboot-starter</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.mysteel.armoury</groupId>
+			<artifactId>commons-core</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<finalName>mysteel-ai-gateway</finalName>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
