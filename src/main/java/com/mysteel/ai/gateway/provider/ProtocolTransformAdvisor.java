@@ -246,6 +246,7 @@ public class ProtocolTransformAdvisor implements CallAdvisor, StreamAdvisor {
 	
 	/**
 	 * 与 {@link #onHttpResponseBody()} 互斥
+	 * @deprecated 还需要将从DataBuffer中拆包出SSE报文，这个才能作为chunk参数
 	 * {@link #adviseStream}调用该方法
 	 */
 	private byte[] onStreamingResponseBody(ProxyExchangeContext ctx, byte[] chunk, boolean isLastChunk) {

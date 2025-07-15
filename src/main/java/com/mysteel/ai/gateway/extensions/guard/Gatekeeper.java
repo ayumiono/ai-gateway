@@ -59,13 +59,7 @@ public class Gatekeeper implements StreamAdvisor, CallAdvisor {
             return Mono.error(BussinessException.INCORRECT_API_KEY);
 //            return Mono.just(exchangeContext.wrapperJsonBody(ErrorMessage.INCORRECT_API_KEY));
         }
-        return callAdvisorChain.nextCall(exchangeContext).map(buffer -> {
-            byte[] bytes = new byte[buffer.readableByteCount()];
-            buffer.read(bytes);
-            
-            bytes = JacksonUtils.setField(bytes, "id", exchangeContext.getRequestTrackId());
-            return exchangeContext.wrapper(bytes);
-        });
+        return callAdvisorChain.nextCall(exchangeContext);
 	}
 
 	@Override
@@ -92,11 +86,6 @@ public class Gatekeeper implements StreamAdvisor, CallAdvisor {
         }
         
         //如果没有，则断开处理链直接返回错误信息
-        return streamAdvisorChain.nextStream(exchangeContext).map(buffer -> {
-            byte[] bytes = new byte[buffer.readableByteCount()];
-            buffer.read(bytes);
-            bytes = JacksonUtils.setField(bytes, "id", exchangeContext.getRequestTrackId());
-            return exchangeContext.wrapper(bytes);
-        });
+        return streamAdvisorChain.nextStream(exchangeContext);
 	}
 }

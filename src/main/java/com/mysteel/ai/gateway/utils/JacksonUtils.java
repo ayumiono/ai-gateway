@@ -189,4 +189,20 @@ public class JacksonUtils {
             throw new RuntimeException(e);
         }
     }
+    
+    /**
+     * Converts the given JSON string to an Object of the given type.
+     * @param <T> the type of the object to return.
+     * @param json the JSON string to convert to an object.
+     * @param type the type of the object to return.
+     * @return Object instance of the given type.
+     */
+    public static <T> T jsonToObject(String json, Class<T> type) {
+        try {
+            return OBJECT_MAPPER.readValue(json, type);
+        }
+        catch (Exception e) {
+            throw new RuntimeException("Failed to json: " + json, e);
+        }
+    }
 }

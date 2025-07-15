@@ -16,6 +16,9 @@ import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Scheduler;
 import reactor.core.scheduler.Schedulers;
 
+/**
+ * @deprecated 还需要实现SSE协议的解码，仅处理DataBuffer是无效的
+ */
 public interface ChatCompletionResponseAdvisor extends StreamAdvisor, CallAdvisor {
     
     static Predicate<String> SSE_DONE_PREDICATE = "[DONE]"::equals;
