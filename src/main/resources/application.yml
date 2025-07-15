@@ -1,0 +1,253 @@
+server:
+  port: 8080
+auth:
+  jwt:
+    secretKey: LWRIgp5jES4OJ0YjY3X1rd3qMn9apNIW
+logging:
+  level: 
+    root: info
+    com.mysteel: debug
+spring:
+  data:
+    redis:
+      cluster:
+        nodes: [qiantai1.redis.mysteel.local:7001,qiantai2.redis.mysteel.local:7002,qiantai3.redis.mysteel.local:7003,qiantai4.redis.mysteel.local:7004,qiantai5.redis.mysteel.local:7005,qiantai6.redis.mysteel.local:7006]
+      password: bA%lrbnmtkYw
+      lettuce:
+        pool:
+          max-active: 1000
+          max-idle: 10
+          min-idle: 10
+          max-wait: -1
+llms:
+    providers:
+    - id: aliyuncs
+      type: qwen
+      qwenEnableCompatible: true
+      domain: dashscope.aliyuncs.com
+      apiTokens: [sk-ccc5d2c1468f4d0a9d413414d1984d50,sk-05709067a9f24a7094d19f3a1f5d058a,sk-59745ba1929148b486d28bbc61d8b06b]
+      timeout: 120000 #单位毫秒，默认2分钟
+      modelMapping: #AI 模型映射表，用于将请求中的模型名称映射为服务提供商支持模型名称
+        qwen-plus: qwen-plus-latest
+        qwen-turbo: qwen-turbo-latest
+        qwen-max: qwen-max-latest
+        deepseek-v3: deepseek-v3
+        deepseek-r1: deepseek-r1
+      protocol: openai #插件对外提供的 API 接口契约。目前支持以下取值：openai（默认值，使用 OpenAI 的接口契约）、original（使用目标服务提供商的原始接口契约）
+      customSettings:
+      - name: max_tokens #想要设置的参数的名称，例如max_tokens
+        value: 0 #想要设置的参数的值，例如 0。string/int/float/bool
+        mode: raw #参数设置的模式，可以设置为"auto"或者"raw"，如果为"auto"则会自动根据协议对参数名做改写，如果为"raw"则不会有任何改写和限制检查
+        overwrite: true #如果为 false 则只在用户没有设置这个参数时填充参数，否则会直接覆盖用户原有的参数设置
+      failover: #配置 apiToken 的 failover 策略，当 apiToken 不可用时，将其移出 apiToken 列表，待健康检测通过后重新添加回 apiToken 列表
+        enabled: true #是否启用 apiToken 的 failover 机制
+        failureThreshold: 3 #触发 failover 连续请求失败的阈值（次数）
+        successThreshold: 1 #健康检测的成功阈值（次数）
+        healthCheckInterval: 5000 #健康检测的间隔时间，单位毫秒
+        healthCheckTimeout: 5000 #健康检测的超时时间，单位毫秒
+        healthCheckModel: qwen-plus-latest #健康检测使用的模型
+        failoverOnStatus: ["401"] #需要进行 failover 的原始请求的状态码，支持正则表达式匹配，如果不配置使用默认的["4.*"]
+      retryOnFailure: #当请求失败时立即进行重试策略
+        enabled: true #是否启用失败请求重试
+        maxRetries: 1 #最大重试次数
+        retryTimeout: 30000 #重试超时时间，单位毫秒
+        retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配，如果不配置使用默认的["5.*"]
+      concurrentCapability: 200
+      priority: 5
+    - id: qianfan
+      type: moonshot
+      domain: qianfan.baidubce.com
+      apiTokens: []
+      timeout: 120000
+      modelMapping:
+        "moonshot": "moonshot-v1-8k"
+      failover:
+        enabled: false
+        failureThreshold: 3
+        successThreshold: 1
+        healthCheckInterval: 5000 #健康检测的间隔时间，单位毫秒
+        healthCheckTimeout: 5000 #健康检测的超时时间，单位毫秒
+        healthCheckModel: moonshot-v1-8k #健康检测使用的模型
+        failoverOnStatus: ["4.*"] #需要进行 failover 的原始请求的状态码，支持正则表达式匹配
+      retryOnFailure: #当请求失败时立即进行重试策略
+        enabled: false #是否启用失败请求重试
+        maxRetries: 1 #最大重试次数
+        retryTimeout: 30000 #重试超时时间，单位毫秒
+        retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配
+      concurrentCapability: 30 #最大处理并发量，如果超过该阀值，不能被select
+      priority: 10
+      capabilities:
+        "[/v1/chat/completions]": /v2/chat/completions
+    - id: moonshot
+      type: moonshot
+      domain: api.moonshot.cn
+      apiTokens: [sk-yxAIky2RQvR7LbltXtYaTqWJVwL1c47Vt1MSoxBYguKSUQOG]
+      timeout: 120000
+      modelMapping:
+        "moonshot": "moonshot-v1-8k"
+      failover:
+        enabled: false
+        failureThreshold: 3
+        successThreshold: 1
+        healthCheckInterval: 5000 #健康检测的间隔时间，单位毫秒
+        healthCheckTimeout: 5000 #健康检测的超时时间，单位毫秒
+        healthCheckModel: moonshot-v1-8k #健康检测使用的模型
+        failoverOnStatus: ["4.*"] #需要进行 failover 的原始请求的状态码，支持正则表达式匹配
+      retryOnFailure: #当请求失败时立即进行重试策略
+        enabled: false #是否启用失败请求重试
+        maxRetries: 1 #最大重试次数
+        retryTimeout: 30000 #重试超时时间，单位毫秒
+        retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配
+      concurrentCapability: 30 #最大处理并发量，如果超过该阀值，不能被select
+      priority: 10
+    - id: fosun
+      type: openai
+      domain: aiop.fosun.com
+      apiTokens: [eyJ0eXAiOiJKV1QiLCJh.eyJhcHBfa2V5IjoiNWQx.RgxPIPwWmnM7RXtAVcX2.vip2025]
+      timeout: 120000
+      modelMapping:
+        "deepseek-v3": "deepSeek-v3"
+      failover:
+        enabled: false
+        failureThreshold: 3
+        successThreshold: 1
+        healthCheckInterval: 5000 #健康检测的间隔时间，单位毫秒
+        healthCheckTimeout: 5000 #健康检测的超时时间，单位毫秒
+        healthCheckModel: deepSeek-v3 #健康检测使用的模型
+        failoverOnStatus: ["4.*"] #需要进行 failover 的原始请求的状态码，支持正则表达式匹配
+      retryOnFailure: #当请求失败时立即进行重试策略
+        enabled: false #是否启用失败请求重试
+        maxRetries: 1 #最大重试次数
+        retryTimeout: 30000 #重试超时时间，单位毫秒
+        retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配
+      concurrentCapability: 30 #最大处理并发量，如果超过该阀值，不能被select
+      priority: 2
+      capabilities:
+        "[/v1/chat/completions]": /Fostarbot/ds/v1/chat/completions
+    - id: mysteel-deepseek-r1
+      type: openai
+      domain: 172.18.45.15:8000
+      modelMapping:
+        "deepseek-r1": "deepseek-r1"
+        "moonshot": "deepseek-r1"
+      protocol: openai
+      failover: #配置 apiToken 的 failover 策略，当 apiToken 不可用时，将其移出 apiToken 列表，待健康检测通过后重新添加回 apiToken 列表
+        enabled: false #是否启用 apiToken 的 failover 机制
+        failureThreshold: 3 #触发 failover 连续请求失败的阈值（次数）
+        successThreshold: 1 #健康检测的成功阈值（次数）
+        healthCheckInterval: 5000 #健康检测的间隔时间，单位毫秒
+        healthCheckTimeout: 5000 #健康检测的超时时间，单位毫秒
+        healthCheckModel: qwen2half-32b-chat #健康检测使用的模型
+        failoverOnStatus: ["4.*"] #需要进行 failover 的原始请求的状态码，支持正则表达式匹配
+      retryOnFailure: #当请求失败时立即进行重试策略
+        enabled: true #是否启用失败请求重试
+        maxRetries: 1 #最大重试次数
+        retryTimeout: 30000 #重试超时时间，单位毫秒
+        retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配
+      concurrentCapability: 30 #最大处理并发量，如果超过该阀值，不能被select
+      priority: 8
+    - id: mysteel-ds-qwen-32b
+      type: openai
+      domain: "172.18.45.12:8880"
+      modelMapping: #AI 模型映射表，用于将请求中的模型名称映射为服务提供商支持模型名称
+        "qwen-plus": 'qwen2half-32b-chat'
+        "qwen-turbo": 'qwen2half-32b-chat'
+      protocol: openai
+      failover: #配置 apiToken 的 failover 策略，当 apiToken 不可用时，将其移出 apiToken 列表，待健康检测通过后重新添加回 apiToken 列表
+        enabled: false #是否启用 apiToken 的 failover 机制
+        failureThreshold: 3 #触发 failover 连续请求失败的阈值（次数）
+        successThreshold: 1 #健康检测的成功阈值（次数）
+        healthCheckInterval: 5000 #健康检测的间隔时间，单位毫秒
+        healthCheckTimeout: 5000 #健康检测的超时时间，单位毫秒
+        healthCheckModel: qwen2half-32b-chat #健康检测使用的模型
+        failoverOnStatus: ["4.*"] #需要进行 failover 的原始请求的状态码，支持正则表达式匹配
+      retryOnFailure: #当请求失败时立即进行重试策略
+        enabled: true #是否启用失败请求重试
+        maxRetries: 1 #最大重试次数
+        retryTimeout: 30000 #重试超时时间，单位毫秒
+        retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配
+      concurrentCapability: 30 #最大处理并发量，如果超过该阀值，不能被select
+      priority: 1
+      capabilities:
+        "[/v1/chat/completions]": /ds-qwen-32b/v1/chat/completions
+    - id: mysteel-ds-qwen-32b-sft
+      type: openai
+      domain: "172.18.45.12:8880"
+      modelMapping: #AI 模型映射表，用于将请求中的模型名称映射为服务提供商支持模型名称
+        "qwen2half-32b-chat-sft": "qwen2half-32b-chat"
+      protocol: openai
+      failover: #配置 apiToken 的 failover 策略，当 apiToken 不可用时，将其移出 apiToken 列表，待健康检测通过后重新添加回 apiToken 列表
+        enabled: false #是否启用 apiToken 的 failover 机制
+        failureThreshold: 3 #触发 failover 连续请求失败的阈值（次数）
+        successThreshold: 1 #健康检测的成功阈值（次数）
+        healthCheckInterval: 5000 #健康检测的间隔时间，单位毫秒
+        healthCheckTimeout: 5000 #健康检测的超时时间，单位毫秒
+        healthCheckModel: qwen2half-32b-chat #健康检测使用的模型
+        failoverOnStatus: ["4.*"] #需要进行 failover 的原始请求的状态码，支持正则表达式匹配
+      retryOnFailure: #当请求失败时立即进行重试策略
+        enabled: true #是否启用失败请求重试
+        maxRetries: 1 #最大重试次数
+        retryTimeout: 30000 #重试超时时间，单位毫秒
+        retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配
+      concurrentCapability: 30 #最大处理并发量，如果超过该阀值，不能被select
+      priority: 5
+      capabilities:
+        "[/v1/chat/completions]": /ds-qwen-32b-sft/v1/chat/completions
+    - id: mysteel-qwen3-235b-a22b
+      type: openai
+      domain: "172.18.45.11:8001"
+      modelMapping: #AI 模型映射表，用于将请求中的模型名称映射为服务提供商支持模型名称
+        "qwen-max": 'qwen3-235b-a22b'
+      protocol: openai
+      failover: #配置 apiToken 的 failover 策略，当 apiToken 不可用时，将其移出 apiToken 列表，待健康检测通过后重新添加回 apiToken 列表
+        enabled: false #是否启用 apiToken 的 failover 机制
+        failureThreshold: 3 #触发 failover 连续请求失败的阈值（次数）
+        successThreshold: 1 #健康检测的成功阈值（次数）
+        healthCheckInterval: 5000 #健康检测的间隔时间，单位毫秒
+        healthCheckTimeout: 5000 #健康检测的超时时间，单位毫秒
+        healthCheckModel: qwen3-235b-a22b #健康检测使用的模型
+        failoverOnStatus: ["4.*"] #需要进行 failover 的原始请求的状态码，支持正则表达式匹配
+      retryOnFailure: #当请求失败时立即进行重试策略
+        enabled: true #是否启用失败请求重试
+        maxRetries: 1 #最大重试次数
+        retryTimeout: 30000 #重试超时时间，单位毫秒
+        retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配
+      concurrentCapability: 30 #最大处理并发量，如果超过该阀值，不能被select
+      priority: 1
+    - id: mysteel-qwen2.5-72B-instruct
+      type: openai
+      domain: "172.18.45.12:8501"
+      modelMapping: #AI 模型映射表，用于将请求中的模型名称映射为服务提供商支持模型名称
+        "qwen-plus": 'qwen2.5-72B-instruct'
+        "qwen-trubo": 'qwen2.5-72B-instruct'
+      protocol: openai
+      failover: #配置 apiToken 的 failover 策略，当 apiToken 不可用时，将其移出 apiToken 列表，待健康检测通过后重新添加回 apiToken 列表
+        enabled: false #是否启用 apiToken 的 failover 机制
+        failureThreshold: 3 #触发 failover 连续请求失败的阈值（次数）
+        successThreshold: 1 #健康检测的成功阈值（次数）
+        healthCheckInterval: 5000 #健康检测的间隔时间，单位毫秒
+        healthCheckTimeout: 5000 #健康检测的超时时间，单位毫秒
+        healthCheckModel: qwen2.5-72B-instruct #健康检测使用的模型
+        failoverOnStatus: ["4.*"] #需要进行 failover 的原始请求的状态码，支持正则表达式匹配
+      retryOnFailure: #当请求失败时立即进行重试策略
+        enabled: true #是否启用失败请求重试
+        maxRetries: 1 #最大重试次数
+        retryTimeout: 30000 #重试超时时间，单位毫秒
+        retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配
+      concurrentCapability: 30 #最大处理并发量，如果超过该阀值，不能被select
+      priority: 2
+token_limit:
+  - rule_name: apikey
+    rule_items: 
+    - limit_by_param: apikey
+      limit_keys:
+      - key: "sk-fede399e772043a1b25ff35528ab377add"
+        token_per_minute: 0
+  - rule_name: params
+    rule_items:
+quota:
+  redis:
+    service_name:
+    service_port:
+    timeout:
+      
