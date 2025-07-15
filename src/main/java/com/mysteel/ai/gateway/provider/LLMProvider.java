@@ -9,7 +9,6 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -62,17 +61,14 @@ public abstract class LLMProvider {
 	    return this.getProviderConfig().getId();
 	}
 	
-	private final AtomicInteger apiTokenRoundRobinIndex = new AtomicInteger(0);
-    public synchronized String getApiToken() {
-        if (this.getProviderConfig().getApiTokens() == null) {
-            return ArmoStrUtil.EMPTY;
-        }
-        if (this.getProviderConfig().getApiTokens().size() > 1) {
-            int thisIndex = Math.abs(apiTokenRoundRobinIndex.getAndIncrement());
-            String apiTokenToUse = this.getProviderConfig().getApiTokens().get(thisIndex % this.getProviderConfig().getApiTokens().size());
-            return apiTokenToUse;
-        }
-        return this.getProviderConfig().getApiTokens().get(0);
+	
+    /**
+     * 确保对同一个客户端调用，每次重试，都拿到不一样的apiToken
+     * @param ctx
+     * @return
+     */
+    public synchronized boolean attemptOfferApiTokenTo(ProxyExchangeContext ctx) {
+        return ctx.attemptProvider(this);
     }
     
     private ScheduledExecutorService healthCheckWorker;

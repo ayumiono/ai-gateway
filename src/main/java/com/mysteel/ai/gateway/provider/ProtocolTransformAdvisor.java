@@ -98,7 +98,6 @@ public class ProtocolTransformAdvisor implements CallAdvisor, StreamAdvisor {
 	    
 	    return Mono.just(exchangeContext).flatMap(ctx -> {
 	        LLMProvider provider = exchangeContext.getActiveProvider();
-	        exchangeContext.activeProvider(provider);
 	        
 	        /*onHttpRequestHeader*/
 	        try {

@@ -3,7 +3,6 @@ package com.mysteel.ai.gateway.extensions.fallback;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
@@ -16,6 +15,7 @@ import org.springframework.web.client.RestClient;
 
 import com.mysteel.ai.gateway.config.LLMs;
 import com.mysteel.ai.gateway.extensions.guard.RequestRateLimiter;
+import com.mysteel.ai.gateway.model.ErrorMessage.BussinessException;
 import com.mysteel.ai.gateway.model.ProxyExchangeContext;
 import com.mysteel.ai.gateway.provider.LLMProvider;
 import com.mysteel.ai.gateway.provider.deepseek.DeepseekProvider;
@@ -26,6 +26,7 @@ import com.mysteel.ai.gateway.provider.qwen.QwenProvider;
 import com.mysteel.armoury.component.commons.core.collection.ArmoCollUtil;
 
 import lombok.extern.slf4j.Slf4j;
+import reactor.core.publisher.Mono;
 
 /**
  * 1. 优先选择没有超过并发限制的
@@ -52,7 +53,7 @@ public class SimpleProviderSelector implements InitializingBean {
     private RequestRateLimiter requestRateLimiter;
     private final AtomicInteger providerRoundRobinIndex = new AtomicInteger(0);
     
-    public Optional<LLMProvider> candidate(ProxyExchangeContext exchangeContext) {
+    public Mono<LLMProvider> candidate(ProxyExchangeContext exchangeContext) {
         
         String model = exchangeContext.getString(ProxyExchangeContext.CTX_MODEL);
         
@@ -60,35 +61,39 @@ public class SimpleProviderSelector implements InitializingBean {
                 .filter(provider -> provider.canHandle(model))//过滤掉没有提供此模型的
                 .filter(LLMProvider::isAvailable).toList();//过滤掉不可用的
         if (ArmoCollUtil.isEmpty(candidates)) {
-            return Optional.empty();
+            return Mono.error(BussinessException.ALL_PROVIDER_FAILED);
         }
         if (candidates.size() == 0) {
             log.warn("[{}] no available llm provider found, cause all provider set as unavailable", exchangeContext.getRequestTrackId());
-            return Optional.empty();
+            return Mono.error(BussinessException.ALL_PROVIDER_FAILED);
         }
         
         Throwable reason = exchangeContext.getFallbackReason();
         if (reason != null ) {
-            //如果是因为APITokenUnavailable，优先选择和上次相同的llm provider，只进行api token的切换
+            //如果是因为APITokenUnavailable，优先选择和上次相同的llm provider，只进行api token的切换。并且也不需要判断provider rate limit
             if (reason instanceof APITokenUnavailable) {
-                candidates = candidates.stream().filter(llmProvider -> {
-                    return llmProvider.id().equals(exchangeContext.getActiveProvider().id());
-                }).toList();
-            } else {//否则都进行llm provider切换
-                //如果请求标识了禁止供应商切换，则直接返回错误消息
-                if (exchangeContext.isFallbackForbidden()) {
-                    //不切换provider，直接返回错误 FIXME
-                    return Optional.empty();
-                } else {
-                    candidates = candidates.stream().filter(llmProvider -> {
-                        return !llmProvider.id().equals(exchangeContext.getActiveProvider().id());
-                    }).toList();
+                LLMProvider keepTheSameProvider =  exchangeContext.getActiveProvider();
+                synchronized (keepTheSameProvider) {
+                    if (keepTheSameProvider.isAvailable() && keepTheSameProvider.attemptOfferApiTokenTo(exchangeContext)) {//double check 保证必能拿到一个可用的apiToken
+                        return Mono.just(keepTheSameProvider);
+                    }
                 }
+            }
+            //否则都进行llm provider切换
+            //如果请求标识了禁止供应商切换，则直接返回错误消息
+            if (exchangeContext.isFallbackForbidden()) {
+                //不切换provider，直接返回错误 FIXME
+                return Mono.error(BussinessException.ALL_PROVIDER_FAILED);
+            } else {
+                //切换provider
+                candidates = candidates.stream().filter(llmProvider -> {
+                    return !llmProvider.id().equals(exchangeContext.getActiveProvider().id());
+                }).toList();
             }
         }
         if (candidates.size() == 0) {
             log.warn("[{}] no available llm provider found", exchangeContext.getRequestTrackId());
-            return Optional.empty();
+            return Mono.error(BussinessException.ALL_PROVIDER_FAILED);
         }
         
         Map<Integer, List<LLMProvider>> priorityGroups = candidates.stream().collect(Collectors.groupingBy((provider) -> {
@@ -108,16 +113,18 @@ public class SimpleProviderSelector implements InitializingBean {
                 } else {
                     provider = candidatesWithSamePriority.get(0);
                 }
+                boolean isAllowed = false;
                 if (provider.getProviderConfig().getConcurrentCapability() <= 0) {
-                    return Optional.of(provider);
+                    isAllowed = true;
+                } else {
+                    var rr = requestRateLimiter.isAllowed("llm_provider", provider.getProviderConfig().getId(), 10/*FIXME*/, 
+                            provider.getProviderConfig().getConcurrentCapability()).block();
+                    isAllowed = rr.isAllowed();
                 }
-                var rr = requestRateLimiter.isAllowed("llm_provider", provider.getProviderConfig().getId(), 10/*FIXME*/, 
-                        provider.getProviderConfig().getConcurrentCapability()).block();
-                if (rr.isAllowed()) {
+                if (isAllowed) {
                     synchronized (provider) {
-                        if (provider.isAvailable()) {//double check 保证必能拿到一个可用的apiToken
-                            exchangeContext.setAPITokenInUse(provider.getApiToken());
-                            return Optional.of(provider);
+                        if (provider.isAvailable() && provider.attemptOfferApiTokenTo(exchangeContext)) {//double check 保证必能拿到一个可用的apiToken
+                            return Mono.just(provider);
                         }
                     }
                 } else {
@@ -125,7 +132,7 @@ public class SimpleProviderSelector implements InitializingBean {
                 }
             }
         }
-        return Optional.empty();
+        return Mono.error(BussinessException.ALL_PROVIDER_FAILED);
     }
 
     @Override

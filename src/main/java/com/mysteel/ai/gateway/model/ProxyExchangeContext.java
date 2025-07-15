@@ -2,8 +2,10 @@ package com.mysteel.ai.gateway.model;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.core.io.buffer.DataBuffer;
@@ -204,16 +206,33 @@ public class ProxyExchangeContext {
         return this.getString(CTX_API_TOKEN);
     }
 
-    public void setAPITokenInUse(String apiToken) {
-        this.context.put(CTX_API_TOKEN, apiToken);
-    }
+//    public void setAPITokenInUse(String apiToken) {
+//        this.context.put(CTX_API_TOKEN, apiToken);
+//    }
 
     public LLMProvider getActiveProvider() {
         return (LLMProvider) this.context.get(CTX_ACTIVE_PROVIDER);
     }
 
-    public void activeProvider(LLMProvider provider) {
+    public boolean attemptProvider(LLMProvider provider) {
+        if (!this.llmFallbackHistory.containsKey(provider)) {
+            String apiToken = provider.getProviderConfig().getApiTokens().get(0);
+            this.llmFallbackHistory.put(provider, ArmoCollUtil.newHashSet(apiToken));
+            this.context.put(CTX_ACTIVE_PROVIDER, provider);
+            this.context.put(CTX_API_TOKEN, apiToken);
+            return true;
+        }
+        
+        Set<String> apiTokenAlreadyRetried = this.llmFallbackHistory.get(provider);
+        List<String> apiTokenNoRetriedYet = (List<String>) ArmoCollUtil.disjunction(apiTokenAlreadyRetried, provider.getProviderConfig().getApiTokens());
+        if (ArmoCollUtil.isEmpty(apiTokenNoRetriedYet)) {
+            return false;
+        }
+        String apiToken = apiTokenNoRetriedYet.get(0);
         this.context.put(CTX_ACTIVE_PROVIDER, provider);
+        this.context.put(CTX_API_TOKEN, apiToken);
+        this.llmFallbackHistory.get(provider).add(apiToken);
+        return true;
     }
 
     public Throwable getFallbackReason() {
@@ -255,10 +274,8 @@ public class ProxyExchangeContext {
         return (boolean) this.context.get(CTX_IS_STREAM);
     }
 
-    public void skipTransformation() {
-
-    }
-
+    private Map<LLMProvider, Set<String>> llmFallbackHistory = new HashMap<>();
+    
     public boolean needTransformation() {
         if (this.context.containsKey(CTX_SKIP_TRANSFORMATION)) {
             return (boolean) context.get(CTX_SKIP_TRANSFORMATION);
