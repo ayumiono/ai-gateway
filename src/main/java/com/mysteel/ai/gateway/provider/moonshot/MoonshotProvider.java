@@ -84,7 +84,7 @@ public class MoonshotProvider extends LLMProvider implements RequestHeadersHandl
         try {
             ResponseEntity<Void> response = client.post().uri(uriBuilder -> {
                 String domain = this.getProviderConfig().getDomain();
-                uriBuilder.scheme("https");
+                uriBuilder.scheme(this.getProviderConfig().getSchema());
                 if (ArmoStrUtil.contains(domain, ":")) {
                     String[] ipAndPort = domain.split(":");
                     uriBuilder.host(ipAndPort[0]);

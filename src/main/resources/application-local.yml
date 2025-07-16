@@ -25,7 +25,7 @@ llms:
       type: qwen
       qwenEnableCompatible: true
       domain: dashscope.aliyuncs.com
-      apiTokens: [sk-ccc5d2c1468f4d0a9d413414d1984d50,sk-05709067a9f24a7094d19f3a1f5d058a,sk-59745ba1929148b486d28bbc61d8b06b]
+      apiTokens: [sk-ccc5d2c1468f4d0a9d413414d1984d50-bad,sk-05709067a9f24a7094d19f3a1f5d058a-bad,sk-59745ba1929148b486d28bbc61d8b06b]
       timeout: 120000 #单位毫秒，默认2分钟
       modelMapping: #AI 模型映射表，用于将请求中的模型名称映射为服务提供商支持模型名称
         qwen-plus: qwen-plus-latest

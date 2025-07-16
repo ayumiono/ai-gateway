@@ -30,7 +30,7 @@ public class ProviderFallbackAdvisor implements StreamAdvisor, CallAdvisor {
 
 	@Override
 	public String getName() {
-	    return "lb";
+	    return "fallback";
 	}
 	
 	@Override

@@ -1,5 +1,6 @@
 package com.mysteel.ai.gateway.model;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -234,7 +235,7 @@ public class ProxyExchangeContext {
                         this.context.put(CTX_ACTIVE_PROVIDER, provider);
                         return true;
                     }
-                    String apiToken = provider.getProviderConfig().getApiTokens().get(0);
+                    String apiToken = provider.getProviderConfig().getApiTokens().get(ArmoRandomUtil.randomInt(0, provider.getProviderConfig().getApiTokens().size()));
                     this.llmFallbackHistory.put(provider, ArmoCollUtil.newHashSet(apiToken));
                     this.context.put(CTX_ACTIVE_PROVIDER, provider);
                     this.context.put(CTX_API_TOKEN, apiToken);
@@ -246,7 +247,7 @@ public class ProxyExchangeContext {
                     return true;
                 }
                 
-                String apiToken = provider.getProviderConfig().getApiTokens().get(ArmoRandomUtil.randomInt(0, provider.getProviderConfig().getApiTokens().size() - 1));
+                String apiToken = provider.getProviderConfig().getApiTokens().get(ArmoRandomUtil.randomInt(0, provider.getProviderConfig().getApiTokens().size()));
                 this.context.put(CTX_ACTIVE_PROVIDER, provider);
                 this.context.put(CTX_API_TOKEN, apiToken);
                 this.llmFallbackHistory.get(provider).add(apiToken);
@@ -265,7 +266,7 @@ public class ProxyExchangeContext {
                         this.context.put(CTX_ACTIVE_PROVIDER, provider);
                         return true;
                     }
-                    String apiToken = provider.getProviderConfig().getApiTokens().get(0);
+                    String apiToken = provider.getProviderConfig().getApiTokens().get(ArmoRandomUtil.randomInt(0, provider.getProviderConfig().getApiTokens().size()));
                     this.llmFallbackHistory.put(provider, ArmoCollUtil.newHashSet(apiToken));
                     this.context.put(CTX_ACTIVE_PROVIDER, provider);
                     this.context.put(CTX_API_TOKEN, apiToken);
@@ -277,11 +278,16 @@ public class ProxyExchangeContext {
                     this.context.put(CTX_ACTIVE_PROVIDER, provider);
                     return true;
                 }
-                List<String> apiTokenNoRetriedYet = (List<String>) ArmoCollUtil.disjunction(apiTokenAlreadyRetried, provider.getProviderConfig().getApiTokens());
+                List<String> apiTokenNoRetriedYet = new ArrayList<>();
+                for (String apiToken : provider.getProviderConfig().getApiTokens()) {
+                    if (!apiTokenAlreadyRetried.contains(apiToken)) {
+                        apiTokenNoRetriedYet.add(apiToken);
+                    }
+                }
                 if (ArmoCollUtil.isEmpty(apiTokenNoRetriedYet)) {
                     return false;
                 }
-                String apiToken = apiTokenNoRetriedYet.get(0);
+                String apiToken = apiTokenNoRetriedYet.get(ArmoRandomUtil.randomInt(0, apiTokenNoRetriedYet.size()));
                 this.context.put(CTX_ACTIVE_PROVIDER, provider);
                 this.context.put(CTX_API_TOKEN, apiToken);
                 this.llmFallbackHistory.get(provider).add(apiToken);
