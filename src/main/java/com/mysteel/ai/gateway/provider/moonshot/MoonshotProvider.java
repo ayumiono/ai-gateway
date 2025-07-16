@@ -1,12 +1,12 @@
 package com.mysteel.ai.gateway.provider.moonshot;
 
 import java.net.URI;
+import java.util.HashMap;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
 
 import com.mysteel.ai.gateway.model.ProxyExchangeContext;
-import com.mysteel.ai.gateway.provider.ApiNameHandler;
 import com.mysteel.ai.gateway.provider.Config;
 import com.mysteel.ai.gateway.provider.Config.ProviderConfig;
 import com.mysteel.ai.gateway.provider.LLMProvider;
@@ -19,10 +19,9 @@ import com.mysteel.ai.gateway.provider.exceptions.RequestHeadersHandleException;
 import com.mysteel.ai.gateway.provider.exceptions.StreamingEventHandleException;
 import com.mysteel.ai.gateway.provider.exceptions.TransformationException;
 import com.mysteel.ai.gateway.provider.openai.model.StreamEvent;
-import com.mysteel.armoury.component.commons.core.collection.ArmoCollUtil;
 import com.mysteel.armoury.component.commons.core.utils.ArmoStrUtil;
 
-public class MoonshotProvider extends LLMProvider implements RequestHeadersHandler, RequestBodyHandler, StreamingEventHandler, TransformRequestHeadersHandler, ApiNameHandler {
+public class MoonshotProvider extends LLMProvider implements RequestHeadersHandler, RequestBodyHandler, StreamingEventHandler, TransformRequestHeadersHandler {
 
     public MoonshotProvider(ProviderConfig providerCfg) {
         super(providerCfg);
@@ -36,13 +35,13 @@ public class MoonshotProvider extends LLMProvider implements RequestHeadersHandl
 	}
 	
 	@Override
-    public String getApiName(String path) {
-        if (ArmoCollUtil.isEmpty(this.getProviderConfig().getCapabilities())) {
-            return path;
-        } 
-        return this.getProviderConfig().getCapabilities().get(path);
+    protected void setDefaultCapabilities(ProviderConfig providerCfg) {
+        if (providerCfg.getCapabilities() == null) {
+            providerCfg.setCapabilities(new HashMap<>());
+            providerCfg.getCapabilities().put(Config.PathOpenAIChatCompletions, "/v1/chat/completions");
+        }
     }
-
+	
     @Override
     public void transformRequestHeaders(ProxyExchangeContext ctx, String apiName) throws TransformationException {
         if (ArmoStrUtil.isBlank(this.getProviderConfig().getDomain())) {

@@ -7,5 +7,9 @@ public class RequestBodyHandleException extends Exception {
     public RequestBodyHandleException(String message, Throwable cause) {
         super(message, cause);
     }
+    
+    public RequestBodyHandleException(String message) {
+        super(message, null);
+    }
 
 }

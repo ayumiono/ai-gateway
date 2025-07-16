@@ -199,6 +199,7 @@ public class JacksonUtils {
      */
     public static <T> T jsonToObject(String json, Class<T> type) {
         try {
+            
             return OBJECT_MAPPER.readValue(json, type);
         }
         catch (Exception e) {

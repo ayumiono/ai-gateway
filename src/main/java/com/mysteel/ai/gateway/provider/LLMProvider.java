@@ -21,18 +21,20 @@ import com.mysteel.ai.gateway.model.ProxyExchangeContext;
 import com.mysteel.ai.gateway.provider.Config.ProviderConfig;
 import com.mysteel.ai.gateway.provider.exceptions.TransformationException;
 import com.mysteel.ai.gateway.utils.JacksonUtils;
+import com.mysteel.armoury.component.commons.core.collection.ArmoCollUtil;
 import com.mysteel.armoury.component.commons.core.utils.ArmoRandomUtil;
 import com.mysteel.armoury.component.commons.core.utils.ArmoStrUtil;
 
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-public abstract class LLMProvider {
+public abstract class LLMProvider implements ApiNameHandler {
     
     protected ProviderConfig providerCfg;
     
     public LLMProvider(ProviderConfig providerCfg) {
         this.providerCfg = providerCfg;
+        this.setDefaultCapabilities(this.providerCfg);
     }
     
     public ProviderConfig getProviderConfig() {
@@ -57,10 +59,23 @@ public abstract class LLMProvider {
     
 	public abstract String getProviderType();
 	
+	protected boolean isSupportedAPI(String api) {
+	    return this.getProviderConfig().getCapabilities().containsKey(api);
+	}
+	
 	public String id() {
 	    return this.getProviderConfig().getId();
 	}
 	
+	protected abstract void setDefaultCapabilities(ProviderConfig providerCfg);
+	
+	@Override
+    public String getApiName(String path) {
+        if (ArmoCollUtil.isEmpty(this.getProviderConfig().getCapabilities())) {
+            return path;
+        } 
+        return this.getProviderConfig().getCapabilities().get(path);
+    }
 	
     /**
      * 确保对同一个客户端调用，每次重试，都拿到不一样的apiToken

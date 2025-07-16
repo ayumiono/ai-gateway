@@ -31,6 +31,8 @@ import reactor.util.retry.Retry;
 
 /**
  * advisor链最后一步，LLM请求转发
+ * <p>
+ * priority: Ordered.LOWEST_PRECEDENCE
  */
 @Slf4j
 public class ProxyExchangeAdvisor implements StreamAdvisor, CallAdvisor {
@@ -63,6 +65,8 @@ public class ProxyExchangeAdvisor implements StreamAdvisor, CallAdvisor {
         
         Failover failover =  exchangeContext.getActiveProvider().getProviderConfig().getFailover();
 
+        log.debug("request body:{}", new String(exchangeContext.getRequestBody()));
+        
         return this.webClient.post().uri(u -> {
                     String domain = exchangeContext.getString(ProxyExchangeContext.CTX_LLM_PROVIDER_DOMAIN);
                     u.scheme(exchangeContext.getActiveProvider().getProviderConfig().getSchema());

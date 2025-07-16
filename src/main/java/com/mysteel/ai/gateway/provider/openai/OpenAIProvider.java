@@ -1,12 +1,12 @@
 package com.mysteel.ai.gateway.provider.openai;
 
 import java.net.URI;
+import java.util.HashMap;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
 
 import com.mysteel.ai.gateway.model.ProxyExchangeContext;
-import com.mysteel.ai.gateway.provider.ApiNameHandler;
 import com.mysteel.ai.gateway.provider.Config;
 import com.mysteel.ai.gateway.provider.Config.ProviderConfig;
 import com.mysteel.ai.gateway.provider.LLMProvider;
@@ -16,10 +16,9 @@ import com.mysteel.ai.gateway.provider.TransformRequestHeadersHandler;
 import com.mysteel.ai.gateway.provider.exceptions.RequestBodyHandleException;
 import com.mysteel.ai.gateway.provider.exceptions.RequestHeadersHandleException;
 import com.mysteel.ai.gateway.provider.exceptions.TransformationException;
-import com.mysteel.armoury.component.commons.core.collection.ArmoCollUtil;
 import com.mysteel.armoury.component.commons.core.utils.ArmoStrUtil;
 
-public class OpenAIProvider extends LLMProvider implements TransformRequestHeadersHandler, ApiNameHandler, RequestHeadersHandler, RequestBodyHandler {
+public class OpenAIProvider extends LLMProvider implements TransformRequestHeadersHandler, RequestHeadersHandler, RequestBodyHandler {
 
 	public OpenAIProvider(ProviderConfig providerCfg) {
         super(providerCfg);
@@ -30,14 +29,6 @@ public class OpenAIProvider extends LLMProvider implements TransformRequestHeade
 		return "openai";
 	}
     
-    @Override
-    public String getApiName(String path) {
-        if (ArmoCollUtil.isEmpty(this.getProviderConfig().getCapabilities())) {
-            return path;
-        } 
-        return this.getProviderConfig().getCapabilities().get(path);
-    }
-
     @Override
     public void transformRequestHeaders(ProxyExchangeContext ctx, String apiName) throws TransformationException {
         ctx.setContext(ProxyExchangeContext.CTX_LLM_PROVIDER_DOMAIN, this.getProviderConfig().getDomain());
@@ -85,6 +76,15 @@ public class OpenAIProvider extends LLMProvider implements TransformRequestHeade
             handleRequestBody(cxt, apiName, requestBody);
         } catch (TransformationException e) {
             throw new RequestBodyHandleException(e.getMessage(), e);
+        }
+    }
+
+    @Override
+    protected void setDefaultCapabilities(ProviderConfig providerCfg) {
+        if (providerCfg.getCapabilities() == null) {
+            providerCfg.setCapabilities(new HashMap<>());
+            providerCfg.getCapabilities().put(Config.PathOpenAIChatCompletions, "/v1/chat/completions");
+            providerCfg.getCapabilities().put(Config.PathOpenAIEmbeddings, "/v1/embeddings");
         }
     }
 }

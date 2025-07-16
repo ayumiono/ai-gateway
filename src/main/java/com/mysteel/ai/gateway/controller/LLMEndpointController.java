@@ -11,10 +11,13 @@ import org.springframework.web.reactive.function.client.WebClient.RequestBodySpe
 import org.springframework.web.reactive.function.client.WebClient.RequestHeadersSpec;
 import org.springframework.web.server.ServerWebExchange;
 
-import com.mysteel.ai.gateway.extensions.fallback.SimpleProviderSelector;
+import com.mysteel.ai.gateway.advisor.api.CallAdvisor;
+import com.mysteel.ai.gateway.advisor.api.CallAdvisorChain;
 import com.mysteel.ai.gateway.extensions.fallback.ProviderFallbackAdvisor;
+import com.mysteel.ai.gateway.extensions.fallback.SimpleProviderSelector;
+import com.mysteel.ai.gateway.extensions.guard.ClientConcurrentCheck;
 import com.mysteel.ai.gateway.extensions.guard.Gatekeeper;
-import com.mysteel.ai.gateway.extensions.log.LogAdvisor;
+import com.mysteel.ai.gateway.extensions.guard.RedisRequestRateLimiter;
 import com.mysteel.ai.gateway.model.ProxyExchangeContext;
 import com.mysteel.ai.gateway.provider.ProtocolTransformAdvisor;
 import com.mysteel.ai.gateway.provider.ProxyExchangeAdvisor;
@@ -34,12 +37,15 @@ public class LLMEndpointController {
     @Autowired
     private WebClient webClient;
     
+    @Autowired
+    private RedisRequestRateLimiter rateLimiter;
+    
 	@PostMapping("/v1/embeddings")
 	public Mono<Void> embeddings(ServerWebExchange exchange) {
 	    Flux<DataBuffer> responseEntity =ProxyExchangeContext.from(exchange).addAdvisors(
 	            new Gatekeeper(),
 	            new ProtocolTransformAdvisor(),
-	            new LogAdvisor(),
+	            new ProviderFallbackAdvisor(selector),
 	            new ProxyExchangeAdvisor(webClient)
 	            ).execute();
 	    return exchange.getResponse().writeAndFlushWith(responseEntity.map(Flux::just));
@@ -51,13 +57,8 @@ public class LLMEndpointController {
 		        new Gatekeeper(),
 		        new ProtocolTransformAdvisor(),
 		        new ProxyExchangeAdvisor(webClient),
-//		        new StatisticsAdvisor(),
-		        new LogAdvisor(),
+		        new ClientConcurrentCheck(rateLimiter),
 		        new ProviderFallbackAdvisor(selector)
-//		        new TokenRateLimitAdvisor(),
-//		        new TokenQuotaLimitAdvisor(),
-//		        new StatisticsAdvisor(),
-//		        new ContentSecurityAudit(ArmoCollUtil.newArrayList("敏感词"))
 		        ).execute();
 		return exchange.getResponse().writeAndFlushWith(streaming.map(Flux::just));
 	}

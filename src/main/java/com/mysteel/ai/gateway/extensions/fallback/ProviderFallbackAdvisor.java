@@ -15,9 +15,11 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * 在 {@link ProtocolTransformAdvisor} 执行之前，需要
- * 1. 先选定好模型提供商，如果需要apiToken的，也要选中一个apiToken
- * 2. 如果因为apiToken失效导致的llm请求失败，需要进行apiToken的轮换，并在更换完apiToken后再尝试发起一次调用
+ * 在 {@link ProtocolTransformAdvisor} 执行之前，需要<br>
+ * 1. 先选定好模型提供商，如果需要apiToken的，也要选中一个apiToken <br>
+ * 2. 如果因为apiToken失效导致的llm请求失败，需要进行apiToken的轮换，并在更换完apiToken后再尝试发起一次调用 <br>
+ * <p>
+ * priority: DEFAULT_CHAT_MEMORY_PRECEDENCE_ORDER + 5
  */
 @Slf4j
 public class ProviderFallbackAdvisor implements StreamAdvisor, CallAdvisor {

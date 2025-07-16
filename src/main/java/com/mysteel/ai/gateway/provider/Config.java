@@ -36,10 +36,10 @@ public class Config {
         private int timeout;
         
         //当 apiToken 不可用时移出 apiTokens 列表，对移除的 apiToken 进行健康检查，当重新可用后加回 apiTokens 列表
-        private Failover failover;
+        private Failover failover = new Failover();
         
         //对失败的请求立即进行重试
-        private RetryOnFailure retryOnFailure;
+        private RetryOnFailure retryOnFailure = new RetryOnFailure();
         
         //仅适用于通义千问，启用通义千问兼容模式后，将调用千问的兼容模式接口，同时对请求/响应不做修改。
         private boolean qwenEnableCompatible;

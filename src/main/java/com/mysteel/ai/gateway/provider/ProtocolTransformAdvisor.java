@@ -21,6 +21,9 @@ import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+/**
+ * priority: LOWEST_PRECEDENCE -1
+ */
 @Slf4j
 public class ProtocolTransformAdvisor implements CallAdvisor, StreamAdvisor {
 	
@@ -160,13 +163,9 @@ public class ProtocolTransformAdvisor implements CallAdvisor, StreamAdvisor {
         
         log.debug("[onHttpRequestHeader] [{}] provider={}", ctx.getRequestTrackId(), activeProvider.id());
 	    String apiName = ctx.getString(ProxyExchangeContext.CTX_ORIGINAL_API_PATH);
-	    
-        if (activeProvider instanceof ApiNameHandler) {
-            String newApiName = ((ApiNameHandler) activeProvider).getApiName(apiName);
-            if (ArmoStrUtil.isBlank(newApiName)) {
-                throw new TransformationException("unsupported path:" + apiName);
-            }
-            apiName = newApiName;
+	    apiName = ((ApiNameHandler) activeProvider).getApiName(apiName);
+        if (ArmoStrUtil.isBlank(apiName)) {
+            throw new TransformationException("unsupported path:" + apiName);
         }
         log.debug("[onHttpRequestHeader] [{}] provider={} apiNameInUse={}", ctx.getRequestTrackId(), activeProvider.id(), apiName);
         ctx.setContext(ProxyExchangeContext.CTX_API_NAME, apiName);

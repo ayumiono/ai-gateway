@@ -1,13 +1,13 @@
 package com.mysteel.ai.gateway.provider.qwen;
 
 import java.net.URI;
+import java.util.HashMap;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
 
 import com.mysteel.ai.gateway.model.ProxyExchangeContext;
-import com.mysteel.ai.gateway.provider.ApiNameHandler;
 import com.mysteel.ai.gateway.provider.Config;
 import com.mysteel.ai.gateway.provider.Config.ProviderConfig;
 import com.mysteel.ai.gateway.provider.LLMProvider;
@@ -29,7 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class QwenProvider extends LLMProvider
-        implements ApiNameHandler, TransformRequestHeadersHandler, TransformRequestBodyHeadersHandler,
+        implements TransformRequestHeadersHandler, TransformRequestBodyHeadersHandler,
         TransformResponseBodyHandler, RequestBodyHandler, RequestHeadersHandler, StreamingEventHandler {
 
     public QwenProvider(ProviderConfig providerCfg) {
@@ -56,6 +56,15 @@ public class QwenProvider extends LLMProvider
     @Override
     public String getProviderType() {
         return "qwen";
+    }
+    
+    @Override
+    protected void setDefaultCapabilities(ProviderConfig providerCfg) {
+        if (providerCfg.getCapabilities() == null) {
+            providerCfg.setCapabilities(new HashMap<>());
+            providerCfg.getCapabilities().put(Config.PathOpenAIChatCompletions, qwenCompatibleChatCompletionPath);
+            providerCfg.getCapabilities().put(Config.PathOpenAIEmbeddings, qwenCompatibleTextEmbeddingPath);
+        }
     }
 
     @Override
@@ -88,7 +97,7 @@ public class QwenProvider extends LLMProvider
         if (this.getProviderConfig().isQwenEnableCompatible() || !ArmoStrUtil.equalsIgnoreCase(apiName, Config.PathOpenAIChatCompletions)) {
             return null;
         }
-        // qwen非兼容模式未实现
+        log.error("qwen非兼容模式未实现");
         return null;
     }
 

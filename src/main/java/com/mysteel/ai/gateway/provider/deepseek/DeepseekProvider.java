@@ -1,13 +1,14 @@
 package com.mysteel.ai.gateway.provider.deepseek;
 
 import java.net.URI;
+import java.util.HashMap;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
 
 import com.mysteel.ai.gateway.model.ProxyExchangeContext;
-import com.mysteel.ai.gateway.provider.Config.ProviderConfig;
 import com.mysteel.ai.gateway.provider.Config;
+import com.mysteel.ai.gateway.provider.Config.ProviderConfig;
 import com.mysteel.ai.gateway.provider.LLMProvider;
 import com.mysteel.ai.gateway.provider.RequestBodyHandler;
 import com.mysteel.ai.gateway.provider.RequestHeadersHandler;
@@ -23,8 +24,16 @@ public class DeepseekProvider extends LLMProvider
     public DeepseekProvider(ProviderConfig providerCfg) {
         super(providerCfg);
     }
-
+    
     private static final String deepseekDomain = "api.deepseek.com";
+    
+    @Override
+    protected void setDefaultCapabilities(ProviderConfig providerCfg) {
+        if (providerCfg.getCapabilities() == null) {
+            providerCfg.setCapabilities(new HashMap<>());
+        }
+        providerCfg.getCapabilities().put(Config.PathOpenAIChatCompletions, "/v1/chat/completions");
+    }
     
     @Override
     public String getProviderType() {

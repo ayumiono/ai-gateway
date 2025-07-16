@@ -21,6 +21,8 @@ import reactor.core.publisher.Mono;
 
 /**
  * 检验是否具有权限,同时也保证捕获任何未处理异常，输出system error message
+ * <p>
+ * priority: DEFAULT_CHAT_MEMORY_PRECEDENCE_ORDER +1
  */
 @Slf4j
 public class Gatekeeper implements StreamAdvisor, CallAdvisor {

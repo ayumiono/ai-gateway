@@ -18,9 +18,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  */
 @JsonInclude(Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record EmbeddingList<T>(// @formatter:off
+public record EmbeddingList<T>(
         @JsonProperty("object") String object,
         @JsonProperty("data") List<T> data,
         @JsonProperty("model") String model,
-        @JsonProperty("usage") Usage usage) { // @formatter:on
+        @JsonProperty("usage") Usage usage) {
 }

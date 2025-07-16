@@ -15,7 +15,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  */
 @JsonInclude(Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record Embedding(// @formatter:off
+public record Embedding(
         @JsonProperty("index") Integer index,
         @JsonProperty("embedding") float[] embedding,
         @JsonProperty("object") String object) { // @formatter:on

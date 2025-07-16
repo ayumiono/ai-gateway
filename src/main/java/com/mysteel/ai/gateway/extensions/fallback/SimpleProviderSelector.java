@@ -18,6 +18,7 @@ import com.mysteel.ai.gateway.extensions.guard.RequestRateLimiter;
 import com.mysteel.ai.gateway.model.ErrorMessage.BussinessException;
 import com.mysteel.ai.gateway.model.ProxyExchangeContext;
 import com.mysteel.ai.gateway.provider.LLMProvider;
+import com.mysteel.ai.gateway.provider.bge_m3.BgeM3Provider;
 import com.mysteel.ai.gateway.provider.deepseek.DeepseekProvider;
 import com.mysteel.ai.gateway.provider.exceptions.LLMProviderUnavailableException.APITokenUnavailable;
 import com.mysteel.ai.gateway.provider.moonshot.MoonshotProvider;
@@ -153,6 +154,9 @@ public class SimpleProviderSelector implements InitializingBean {
                 break;
             case "openai":
                 instance = new OpenAIProvider(providerCfg);
+                break;
+            case "bge_m3":
+                instance = new BgeM3Provider(providerCfg);
                 break;
             default:
                 throw new IllegalArgumentException("Unexpected value: " + providerCfg.getType());

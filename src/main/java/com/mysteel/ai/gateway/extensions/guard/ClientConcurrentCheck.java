@@ -1,6 +1,5 @@
 package com.mysteel.ai.gateway.extensions.guard;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.buffer.DataBuffer;
 
 import com.mysteel.ai.gateway.advisor.api.CallAdvisor;
@@ -11,17 +10,20 @@ import com.mysteel.ai.gateway.model.APIKey;
 import com.mysteel.ai.gateway.model.ErrorMessage.BussinessException;
 import com.mysteel.ai.gateway.model.ProxyExchangeContext;
 
+import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
  * global share singleton
+ * <p>
+ * priority: DEFAULT_CHAT_MEMORY_PRECEDENCE_ORDER + 2
  */
+@RequiredArgsConstructor
 public class ClientConcurrentCheck implements StreamAdvisor, CallAdvisor {
     
-    @Autowired
-    private RequestRateLimiter requestRateLimiter;
-
+    private final RequestRateLimiter requestRateLimiter;
+    
     @Override
     public String getName() {
         return "client-concurrency-control";

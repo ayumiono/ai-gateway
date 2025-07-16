@@ -67,10 +67,8 @@ public class JWTAPIKeyRetrieveServiceImpl implements APIKeyRetrieveService, Init
                 "qwen-plus", 
                 "qwen-turbo",
                 "moonshot",
-                "qwen-32b", 
                 "qwen2half-32b-chat-sft", 
-                "qwen3-235b-a22b", 
-                "qwen2.5-72B-instruct"));
+                "bge_m3"));
         restriction.setConcurrent(1);
         apiKey.setRestriction(restriction);
 
