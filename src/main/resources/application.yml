@@ -21,6 +21,20 @@ spring:
           max-wait: -1
 llms:
     providers:
+    - id: mysteel-bge
+      type: bge_m3
+      schema: http
+      domain: 172.18.45.12:8880
+      timeout: 120000
+      modelMapping:
+        bge_m3: bge_m3
+      retryOnFailure: #当请求失败时立即进行重试策略
+        enabled: true #是否启用失败请求重试
+        maxRetries: 1 #最大重试次数
+        retryTimeout: 30000 #重试超时时间，单位毫秒
+        retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配，如果不配置使用默认的["5.*"]
+      concurrentCapability: 200
+      priority: 5
     - id: aliyuncs
       type: qwen
       qwenEnableCompatible: true
