@@ -9,8 +9,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.core.io.buffer.DataBufferUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.security.core.context.SecurityContext;
@@ -68,6 +70,7 @@ public class ProxyExchangeContext {
                     return exchange.getRequest().getBody().flatMap(body -> {
                         byte[] bytes = new byte[body.readableByteCount()];
                         body.read(bytes);
+                        DataBufferUtils.release(body);
                         this.originalRequestBody = bytes;
                         this.originalRequestHeaders = exchange.getRequest().getHeaders();
 
@@ -346,13 +349,16 @@ public class ProxyExchangeContext {
     }
 
     private boolean checkFallbackForbidden() {
-        Optional<JsonNode> allowFallbackF = JacksonUtils.getAndRemovePath(this.requestBody, "allow_fallback");
+        var ref = new AtomicReference<byte[]>(this.requestBody);
+        Optional<JsonNode> allowFallbackF = JacksonUtils.getAndRemovePath(ref, "allow_fallback");
         if (allowFallbackF.isPresent()) {
             boolean allowFallback = allowFallbackF.get().asBoolean();
             this.setContext(CTX_ALLOW_FALLBACK, allowFallback);
+            this.requestBody = ref.get();
             return allowFallback;
         } else if (this.httpRequestHeaders.containsKey("X-Allow-Fallback")) {
             boolean allowFallback = Boolean.parseBoolean(this.httpRequestHeaders.getFirst("X-Allow-Fallback"));
+            this.httpRequestHeaders.remove("X-Allow-Fallback");
             this.setContext(CTX_ALLOW_FALLBACK, allowFallback);
             return allowFallback;
         } else {

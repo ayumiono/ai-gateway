@@ -120,7 +120,7 @@ llms:
       apiTokens: [eyJ0eXAiOiJKV1QiLCJh.eyJhcHBfa2V5IjoiNWQx.RgxPIPwWmnM7RXtAVcX2.vip2025]
       timeout: 120000
       modelMapping:
-        "deepseek-v3": "deepSeek-v3"
+        "deepseek-v3": "deepseek-v3"
       failover:
         enabled: true
         failureThreshold: 3

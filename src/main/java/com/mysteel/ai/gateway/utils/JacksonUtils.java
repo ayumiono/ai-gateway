@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.springframework.beans.BeanUtils;
 import org.springframework.core.KotlinDetector;
@@ -126,12 +127,14 @@ public class JacksonUtils {
         }
 	}
 	
-	public static Optional<JsonNode> getAndRemovePath(byte[] json, String path) {
+    
+	public static Optional<JsonNode> getAndRemovePath(AtomicReference<byte[]> ref, String path) {
 	    try {
-            JsonNode node = JacksonUtils.OBJECT_MAPPER.readTree(json);
+            JsonNode node = JacksonUtils.OBJECT_MAPPER.readTree(ref.get());
             if (node instanceof ObjectNode) {
                 ObjectNode objectNode = (ObjectNode) node;
                 JsonNode f = objectNode.remove(path);
+                ref.set(objectNode.toString().getBytes());
                 return Optional.ofNullable(f);
             }
             return Optional.ofNullable(null);

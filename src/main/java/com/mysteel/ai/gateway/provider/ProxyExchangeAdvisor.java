@@ -65,7 +65,7 @@ public class ProxyExchangeAdvisor implements StreamAdvisor, CallAdvisor {
         
         Failover failover =  exchangeContext.getActiveProvider().getProviderConfig().getFailover();
 
-        log.debug("request body:{}", new String(exchangeContext.getRequestBody()));
+        log.debug("[{}] request body:{}", exchangeContext.getRequestTrackId(), new String(exchangeContext.getRequestBody()));
         
         return this.webClient.post().uri(u -> {
                     String domain = exchangeContext.getString(ProxyExchangeContext.CTX_LLM_PROVIDER_DOMAIN);
@@ -117,7 +117,7 @@ public class ProxyExchangeAdvisor implements StreamAdvisor, CallAdvisor {
                             return false;
                         })
                         .doBeforeRetry(retrySignal -> {
-                            log.debug("Retrying... attempt: " + retrySignal.totalRetriesInARow());
+                            log.debug("[{}] Retrying... attempt: " + retrySignal.totalRetriesInARow(), exchangeContext.getRequestTrackId());
                         })
                  )
                 //将捕获的错误映射为上游advisor能识别的错误类型
@@ -169,7 +169,7 @@ public class ProxyExchangeAdvisor implements StreamAdvisor, CallAdvisor {
 	    
 	    Failover failover =  exchangeContext.getActiveProvider().getProviderConfig().getFailover();
 
-	    log.debug("request body:{}", new String(exchangeContext.getRequestBody()));
+	    log.debug("[{}] request body:{}", exchangeContext.getRequestTrackId(), new String(exchangeContext.getRequestBody()));
 	    
         return this.webClient.post().uri(u -> {
                     String domain = exchangeContext.getString(ProxyExchangeContext.CTX_LLM_PROVIDER_DOMAIN);
@@ -221,7 +221,7 @@ public class ProxyExchangeAdvisor implements StreamAdvisor, CallAdvisor {
                             return false;
                         })
                         .doBeforeRetry(retrySignal -> {
-                            log.debug("Retrying... attempt: " + retrySignal.totalRetriesInARow());
+                            log.debug("[{}] Retrying... attempt: " + retrySignal.totalRetriesInARow(), exchangeContext.getRequestTrackId());
                         })
                  )
                 //将捕获的错误映射为上游advisor能识别的错误类型

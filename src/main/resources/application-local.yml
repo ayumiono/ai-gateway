@@ -120,7 +120,7 @@ llms:
       apiTokens: [eyJ0eXAiOiJKV1QiLCJh.eyJhcHBfa2V5IjoiNWQx.RgxPIPwWmnM7RXtAVcX2.vip2025]
       timeout: 120000
       modelMapping:
-        "deepseek-v3": "deepSeek-v3"
+        "deepseek-v3": "deepseek-v3"
       failover:
         enabled: true
         failureThreshold: 3
@@ -135,7 +135,7 @@ llms:
         retryTimeout: 30000 #重试超时时间，单位毫秒
         retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配
       concurrentCapability: 30 #最大处理并发量，如果超过该阀值，不能被select
-      priority: 2
+      priority: 6
       capabilities:
         "[/v1/chat/completions]": /Fostarbot/ds/v1/chat/completions
     - id: mysteel-ds-qwen-32b

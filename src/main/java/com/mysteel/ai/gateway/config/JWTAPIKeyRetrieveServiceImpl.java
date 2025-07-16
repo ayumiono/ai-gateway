@@ -58,7 +58,7 @@ public class JWTAPIKeyRetrieveServiceImpl implements APIKeyRetrieveService, Init
         JWSSigner signer = new MACSigner("LWRIgp5jES4OJ0YjY3X1rd3qMn9apNIW".getBytes());
 
         APIKey apiKey = new APIKey();
-        apiKey.setName("小钢");
+        apiKey.setName("mysteel-robot");
         Restriction restriction = new Restriction();
         restriction.setModels(ArmoCollUtil.newArrayList(
                 "deepseek-r1", 

@@ -2,6 +2,7 @@ package com.mysteel.ai.gateway.provider;
 
 import org.springframework.core.Ordered;
 import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.core.io.buffer.DataBufferUtils;
 import org.springframework.http.HttpHeaders;
 
 import com.mysteel.ai.gateway.advisor.api.CallAdvisor;
@@ -80,6 +81,7 @@ public class ProtocolTransformAdvisor implements CallAdvisor, StreamAdvisor {
 	                
 	                byte[] chunk = new byte[resp.readableByteCount()];
 	                resp.read(chunk);
+	                DataBufferUtils.release(resp);
 	                
 	                /*onStreamingResponseBody*/
 	                byte[] modifiedChunk = onStreamingResponseBody(exchangeContext, chunk, isLastChunk);
@@ -129,6 +131,7 @@ public class ProtocolTransformAdvisor implements CallAdvisor, StreamAdvisor {
 	            } 
 	            byte[] body = new byte[response.readableByteCount()];
 	            response.read(body);
+	            DataBufferUtils.release(response);
 	            
 	            try {
 	                /*onHttpResponseBody*/
