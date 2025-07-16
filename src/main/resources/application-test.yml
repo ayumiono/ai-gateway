@@ -30,7 +30,7 @@ llms:
         bge_m3: bge_m3
       retryOnFailure: #当请求失败时立即进行重试策略
         enabled: true #是否启用失败请求重试
-        maxRetries: 1 #最大重试次数
+        maxRetries: 3 #最大重试次数
         retryTimeout: 30000 #重试超时时间，单位毫秒
         retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配，如果不配置使用默认的["5.*"]
       concurrentCapability: 200
@@ -63,10 +63,10 @@ llms:
         failoverOnStatus: ["401"] #需要进行 failover 的原始请求的状态码，支持正则表达式匹配，如果不配置使用默认的["4.*"]
       retryOnFailure: #当请求失败时立即进行重试策略
         enabled: true #是否启用失败请求重试
-        maxRetries: 1 #最大重试次数
+        maxRetries: 3 #最大重试次数
         retryTimeout: 30000 #重试超时时间，单位毫秒
         retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配，如果不配置使用默认的["5.*"]
-      concurrentCapability: 200
+      concurrentCapability: 50
       priority: 5
     - id: qianfan
       type: moonshot
@@ -76,19 +76,19 @@ llms:
       modelMapping:
         "moonshot": "moonshot-v1-8k"
       failover:
-        enabled: false
+        enabled: true
         failureThreshold: 3
         successThreshold: 1
         healthCheckInterval: 5000 #健康检测的间隔时间，单位毫秒
         healthCheckTimeout: 5000 #健康检测的超时时间，单位毫秒
         healthCheckModel: moonshot-v1-8k #健康检测使用的模型
-        failoverOnStatus: ["4.*"] #需要进行 failover 的原始请求的状态码，支持正则表达式匹配
+        failoverOnStatus: ["401"] #需要进行 failover 的原始请求的状态码，支持正则表达式匹配
       retryOnFailure: #当请求失败时立即进行重试策略
-        enabled: false #是否启用失败请求重试
-        maxRetries: 1 #最大重试次数
+        enabled: true #是否启用失败请求重试
+        maxRetries: 3 #最大重试次数
         retryTimeout: 30000 #重试超时时间，单位毫秒
         retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配
-      concurrentCapability: 30 #最大处理并发量，如果超过该阀值，不能被select
+      concurrentCapability: 50 #最大处理并发量，如果超过该阀值，不能被select
       priority: 5
       capabilities:
         "[/v1/chat/completions]": /v2/chat/completions
@@ -100,19 +100,19 @@ llms:
       modelMapping:
         "moonshot": "moonshot-v1-8k"
       failover:
-        enabled: false
+        enabled: true
         failureThreshold: 3
         successThreshold: 1
         healthCheckInterval: 5000 #健康检测的间隔时间，单位毫秒
         healthCheckTimeout: 5000 #健康检测的超时时间，单位毫秒
         healthCheckModel: moonshot-v1-8k #健康检测使用的模型
-        failoverOnStatus: ["4.*"] #需要进行 failover 的原始请求的状态码，支持正则表达式匹配
+        failoverOnStatus: ["401"] #需要进行 failover 的原始请求的状态码，支持正则表达式匹配
       retryOnFailure: #当请求失败时立即进行重试策略
-        enabled: false #是否启用失败请求重试
-        maxRetries: 1 #最大重试次数
+        enabled: true #是否启用失败请求重试
+        maxRetries: 3 #最大重试次数
         retryTimeout: 30000 #重试超时时间，单位毫秒
         retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配
-      concurrentCapability: 30 #最大处理并发量，如果超过该阀值，不能被select
+      concurrentCapability: 50 #最大处理并发量，如果超过该阀值，不能被select
       priority: 5
     - id: fosun
       type: openai
@@ -122,19 +122,19 @@ llms:
       modelMapping:
         "deepseek-v3": "deepSeek-v3"
       failover:
-        enabled: false
+        enabled: true
         failureThreshold: 3
         successThreshold: 1
         healthCheckInterval: 5000 #健康检测的间隔时间，单位毫秒
         healthCheckTimeout: 5000 #健康检测的超时时间，单位毫秒
         healthCheckModel: deepSeek-v3 #健康检测使用的模型
-        failoverOnStatus: ["4.*"] #需要进行 failover 的原始请求的状态码，支持正则表达式匹配
+        failoverOnStatus: ["401"] #需要进行 failover 的原始请求的状态码，支持正则表达式匹配
       retryOnFailure: #当请求失败时立即进行重试策略
-        enabled: false #是否启用失败请求重试
-        maxRetries: 1 #最大重试次数
+        enabled: true #是否启用失败请求重试
+        maxRetries: 3 #最大重试次数
         retryTimeout: 30000 #重试超时时间，单位毫秒
         retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配
-      concurrentCapability: 30 #最大处理并发量，如果超过该阀值，不能被select
+      concurrentCapability: 50 #最大处理并发量，如果超过该阀值，不能被select
       priority: 2
       capabilities:
         "[/v1/chat/completions]": /Fostarbot/ds/v1/chat/completions
@@ -146,20 +146,12 @@ llms:
         "qwen-plus": 'qwen2half-32b-chat'
         "qwen-turbo": 'qwen2half-32b-chat'
       protocol: openai
-      failover: #配置 apiToken 的 failover 策略，当 apiToken 不可用时，将其移出 apiToken 列表，待健康检测通过后重新添加回 apiToken 列表
-        enabled: false #是否启用 apiToken 的 failover 机制
-        failureThreshold: 3 #触发 failover 连续请求失败的阈值（次数）
-        successThreshold: 1 #健康检测的成功阈值（次数）
-        healthCheckInterval: 5000 #健康检测的间隔时间，单位毫秒
-        healthCheckTimeout: 5000 #健康检测的超时时间，单位毫秒
-        healthCheckModel: qwen2half-32b-chat #健康检测使用的模型
-        failoverOnStatus: ["4.*"] #需要进行 failover 的原始请求的状态码，支持正则表达式匹配
       retryOnFailure: #当请求失败时立即进行重试策略
         enabled: true #是否启用失败请求重试
-        maxRetries: 1 #最大重试次数
+        maxRetries: 3 #最大重试次数
         retryTimeout: 30000 #重试超时时间，单位毫秒
         retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配
-      concurrentCapability: 30 #最大处理并发量，如果超过该阀值，不能被select
+      concurrentCapability: 20 #最大处理并发量，如果超过该阀值，不能被select
       priority: 1
       capabilities:
         "[/v1/chat/completions]": /ds-qwen-32b/v1/chat/completions
@@ -170,20 +162,12 @@ llms:
       modelMapping: #AI 模型映射表，用于将请求中的模型名称映射为服务提供商支持模型名称
         "qwen2half-32b-chat-sft": "qwen2half-32b-chat"
       protocol: openai
-      failover: #配置 apiToken 的 failover 策略，当 apiToken 不可用时，将其移出 apiToken 列表，待健康检测通过后重新添加回 apiToken 列表
-        enabled: false #是否启用 apiToken 的 failover 机制
-        failureThreshold: 3 #触发 failover 连续请求失败的阈值（次数）
-        successThreshold: 1 #健康检测的成功阈值（次数）
-        healthCheckInterval: 5000 #健康检测的间隔时间，单位毫秒
-        healthCheckTimeout: 5000 #健康检测的超时时间，单位毫秒
-        healthCheckModel: qwen2half-32b-chat #健康检测使用的模型
-        failoverOnStatus: ["4.*"] #需要进行 failover 的原始请求的状态码，支持正则表达式匹配
       retryOnFailure: #当请求失败时立即进行重试策略
         enabled: true #是否启用失败请求重试
-        maxRetries: 1 #最大重试次数
+        maxRetries: 3 #最大重试次数
         retryTimeout: 30000 #重试超时时间，单位毫秒
         retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配
-      concurrentCapability: 30 #最大处理并发量，如果超过该阀值，不能被select
+      concurrentCapability: 20 #最大处理并发量，如果超过该阀值，不能被select
       priority: 5
       capabilities:
         "[/v1/chat/completions]": /ds-qwen-32b-sft/v1/chat/completions
