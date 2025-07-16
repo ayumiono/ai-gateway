@@ -66,7 +66,11 @@ public class MoonshotProvider extends LLMProvider implements RequestHeadersHandl
     @Override
     public void onRequestBody(ProxyExchangeContext cxt, byte[] requestBody, String apiName)
             throws RequestBodyHandleException {
-        //TODO
+        try {
+            handleRequestBody(cxt, apiName, requestBody);
+        } catch (TransformationException e) {
+            throw new RequestBodyHandleException(e.getMessage(), e);
+        }
     }
 
     @Override

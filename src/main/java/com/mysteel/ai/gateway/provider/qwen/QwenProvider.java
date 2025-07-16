@@ -61,8 +61,7 @@ public class QwenProvider extends LLMProvider
     @Override
     public String getApiName(String path) {
         if (ArmoStrUtil.equalsIgnoreCase(path, Config.PathOpenAIChatCompletions)) {
-            return "";
-//            return qwenCompatibleChatCompletionPath; FIXME
+            return qwenCompatibleChatCompletionPath;
         }
         if (ArmoStrUtil.equalsIgnoreCase(path, Config.PathOpenAIEmbeddings)) {
             return qwenCompatibleTextEmbeddingPath;
