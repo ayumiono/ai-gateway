@@ -59,6 +59,8 @@ public class Config {
             return this.capabilities;
         }
         
+        private String schema = "https";
+        
         private String domain;
         
         //provider id 并发上限

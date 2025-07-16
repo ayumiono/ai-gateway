@@ -2,6 +2,7 @@ package com.mysteel.ai.gateway.model;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -22,6 +23,7 @@ import com.mysteel.ai.gateway.model.ErrorMessage.BussinessException;
 import com.mysteel.ai.gateway.provider.LLMProvider;
 import com.mysteel.ai.gateway.utils.JacksonUtils;
 import com.mysteel.armoury.component.commons.core.collection.ArmoCollUtil;
+import com.mysteel.armoury.component.commons.core.utils.ArmoRandomUtil;
 
 import io.micrometer.observation.ObservationRegistry;
 import lombok.Getter;
@@ -210,29 +212,83 @@ public class ProxyExchangeContext {
 //        this.context.put(CTX_API_TOKEN, apiToken);
 //    }
 
+    /**
+     * 是否已经尝试过此provider
+     * @param provider
+     * @return
+     */
+    public boolean hasnotTryYet(LLMProvider provider) {
+        return !this.llmFallbackHistory.containsKey(provider);
+    }
+    
     public LLMProvider getActiveProvider() {
         return (LLMProvider) this.context.get(CTX_ACTIVE_PROVIDER);
     }
-
-    public boolean attemptProvider(LLMProvider provider) {
-        if (!this.llmFallbackHistory.containsKey(provider)) {
-            String apiToken = provider.getProviderConfig().getApiTokens().get(0);
-            this.llmFallbackHistory.put(provider, ArmoCollUtil.newHashSet(apiToken));
-            this.context.put(CTX_ACTIVE_PROVIDER, provider);
-            this.context.put(CTX_API_TOKEN, apiToken);
-            return true;
-        }
-        
-        Set<String> apiTokenAlreadyRetried = this.llmFallbackHistory.get(provider);
-        List<String> apiTokenNoRetriedYet = (List<String>) ArmoCollUtil.disjunction(apiTokenAlreadyRetried, provider.getProviderConfig().getApiTokens());
-        if (ArmoCollUtil.isEmpty(apiTokenNoRetriedYet)) {
+    
+    public boolean provider(LLMProvider provider) {
+        synchronized (provider) {
+            if (provider.isAvailable()) {//double check 保证必能拿到一个可用的apiToken(或者本身就不需要apiToken)
+                if (!this.llmFallbackHistory.containsKey(provider)) {
+                    if (ArmoCollUtil.isEmpty(provider.getProviderConfig().getApiTokens())) {
+                        this.llmFallbackHistory.put(provider, new HashSet<String>());
+                        this.context.put(CTX_ACTIVE_PROVIDER, provider);
+                        return true;
+                    }
+                    String apiToken = provider.getProviderConfig().getApiTokens().get(0);
+                    this.llmFallbackHistory.put(provider, ArmoCollUtil.newHashSet(apiToken));
+                    this.context.put(CTX_ACTIVE_PROVIDER, provider);
+                    this.context.put(CTX_API_TOKEN, apiToken);
+                    return true;
+                }
+                
+                if (ArmoCollUtil.isEmpty(provider.getProviderConfig().getApiTokens())) {
+                    this.context.put(CTX_ACTIVE_PROVIDER, provider);
+                    return true;
+                }
+                
+                String apiToken = provider.getProviderConfig().getApiTokens().get(ArmoRandomUtil.randomInt(0, provider.getProviderConfig().getApiTokens().size() - 1));
+                this.context.put(CTX_ACTIVE_PROVIDER, provider);
+                this.context.put(CTX_API_TOKEN, apiToken);
+                this.llmFallbackHistory.get(provider).add(apiToken);
+                return true;
+            }
             return false;
         }
-        String apiToken = apiTokenNoRetriedYet.get(0);
-        this.context.put(CTX_ACTIVE_PROVIDER, provider);
-        this.context.put(CTX_API_TOKEN, apiToken);
-        this.llmFallbackHistory.get(provider).add(apiToken);
-        return true;
+    }
+
+    public boolean attemptProvider(LLMProvider provider) {
+        synchronized (provider) {
+            if (provider.isAvailable()) {//double check 保证必能拿到一个可用的apiToken
+                if (!this.llmFallbackHistory.containsKey(provider)) {
+                    if (ArmoCollUtil.isEmpty(provider.getProviderConfig().getApiTokens())) {
+                        this.llmFallbackHistory.put(provider, new HashSet<String>());
+                        this.context.put(CTX_ACTIVE_PROVIDER, provider);
+                        return true;
+                    }
+                    String apiToken = provider.getProviderConfig().getApiTokens().get(0);
+                    this.llmFallbackHistory.put(provider, ArmoCollUtil.newHashSet(apiToken));
+                    this.context.put(CTX_ACTIVE_PROVIDER, provider);
+                    this.context.put(CTX_API_TOKEN, apiToken);
+                    return true;
+                }
+                
+                Set<String> apiTokenAlreadyRetried = this.llmFallbackHistory.get(provider);
+                if (provider.getProviderConfig().getApiTokens() == null ) {
+                    this.context.put(CTX_ACTIVE_PROVIDER, provider);
+                    return true;
+                }
+                List<String> apiTokenNoRetriedYet = (List<String>) ArmoCollUtil.disjunction(apiTokenAlreadyRetried, provider.getProviderConfig().getApiTokens());
+                if (ArmoCollUtil.isEmpty(apiTokenNoRetriedYet)) {
+                    return false;
+                }
+                String apiToken = apiTokenNoRetriedYet.get(0);
+                this.context.put(CTX_ACTIVE_PROVIDER, provider);
+                this.context.put(CTX_API_TOKEN, apiToken);
+                this.llmFallbackHistory.get(provider).add(apiToken);
+                return true;
+            }
+        }
+        return false;
     }
 
     public Throwable getFallbackReason() {

@@ -126,6 +126,7 @@ llms:
         "[/v1/chat/completions]": /Fostarbot/ds/v1/chat/completions
     - id: mysteel-deepseek-r1
       type: openai
+      schema: http
       domain: 172.18.45.15:8000
       modelMapping:
         "deepseek-r1": "deepseek-r1"
@@ -148,6 +149,7 @@ llms:
       priority: 8
     - id: mysteel-ds-qwen-32b
       type: openai
+      schema: http
       domain: "172.18.45.12:8880"
       modelMapping: #AI 模型映射表，用于将请求中的模型名称映射为服务提供商支持模型名称
         "qwen-plus": 'qwen2half-32b-chat'
@@ -172,6 +174,7 @@ llms:
         "[/v1/chat/completions]": /ds-qwen-32b/v1/chat/completions
     - id: mysteel-ds-qwen-32b-sft
       type: openai
+      schema: http
       domain: "172.18.45.12:8880"
       modelMapping: #AI 模型映射表，用于将请求中的模型名称映射为服务提供商支持模型名称
         "qwen2half-32b-chat-sft": "qwen2half-32b-chat"
@@ -195,6 +198,7 @@ llms:
         "[/v1/chat/completions]": /ds-qwen-32b-sft/v1/chat/completions
     - id: mysteel-qwen3-235b-a22b
       type: openai
+      schema: http
       domain: "172.18.45.11:8001"
       modelMapping: #AI 模型映射表，用于将请求中的模型名称映射为服务提供商支持模型名称
         "qwen-max": 'qwen3-235b-a22b'
@@ -216,6 +220,7 @@ llms:
       priority: 1
     - id: mysteel-qwen2.5-72B-instruct
       type: openai
+      schema: http
       domain: "172.18.45.12:8501"
       modelMapping: #AI 模型映射表，用于将请求中的模型名称映射为服务提供商支持模型名称
         "qwen-plus": 'qwen2.5-72B-instruct'

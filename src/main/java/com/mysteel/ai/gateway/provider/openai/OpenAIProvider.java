@@ -10,14 +10,16 @@ import com.mysteel.ai.gateway.provider.ApiNameHandler;
 import com.mysteel.ai.gateway.provider.Config;
 import com.mysteel.ai.gateway.provider.Config.ProviderConfig;
 import com.mysteel.ai.gateway.provider.LLMProvider;
+import com.mysteel.ai.gateway.provider.RequestBodyHandler;
 import com.mysteel.ai.gateway.provider.RequestHeadersHandler;
 import com.mysteel.ai.gateway.provider.TransformRequestHeadersHandler;
+import com.mysteel.ai.gateway.provider.exceptions.RequestBodyHandleException;
 import com.mysteel.ai.gateway.provider.exceptions.RequestHeadersHandleException;
 import com.mysteel.ai.gateway.provider.exceptions.TransformationException;
 import com.mysteel.armoury.component.commons.core.collection.ArmoCollUtil;
 import com.mysteel.armoury.component.commons.core.utils.ArmoStrUtil;
 
-public class OpenAIProvider extends LLMProvider implements TransformRequestHeadersHandler, ApiNameHandler, RequestHeadersHandler {
+public class OpenAIProvider extends LLMProvider implements TransformRequestHeadersHandler, ApiNameHandler, RequestHeadersHandler, RequestBodyHandler {
 
 	public OpenAIProvider(ProviderConfig providerCfg) {
         super(providerCfg);
@@ -74,5 +76,15 @@ public class OpenAIProvider extends LLMProvider implements TransformRequestHeade
     @Override
     public void onRequestHeaders(ProxyExchangeContext cxt, String apiName) throws RequestHeadersHandleException {
         this.handleRequestHeaders(cxt, apiName);
+    }
+
+    @Override
+    public void onRequestBody(ProxyExchangeContext cxt, byte[] requestBody, String apiName)
+            throws RequestBodyHandleException {
+        try {
+            handleRequestBody(cxt, apiName, requestBody);
+        } catch (TransformationException e) {
+            throw new RequestBodyHandleException(e.getMessage(), e);
+        }
     }
 }

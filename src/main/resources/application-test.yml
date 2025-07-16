@@ -126,6 +126,7 @@ llms:
         "[/v1/chat/completions]": /Fostarbot/ds/v1/chat/completions
     - id: mysteel-ds-qwen-32b
       type: openai
+      schema: http
       domain: "192.168.202.10:18880"
       modelMapping: #AI 模型映射表，用于将请求中的模型名称映射为服务提供商支持模型名称
         "qwen-plus": 'qwen2half-32b-chat'
@@ -150,6 +151,7 @@ llms:
         "[/v1/chat/completions]": /ds-qwen-32b/v1/chat/completions
     - id: mysteel-ds-qwen-32b-sft
       type: openai
+      schema: http
       domain: "192.168.202.10:18880"
       modelMapping: #AI 模型映射表，用于将请求中的模型名称映射为服务提供商支持模型名称
         "qwen2half-32b-chat-sft": "qwen2half-32b-chat"

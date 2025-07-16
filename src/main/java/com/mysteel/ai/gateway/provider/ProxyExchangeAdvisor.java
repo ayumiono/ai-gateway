@@ -65,7 +65,7 @@ public class ProxyExchangeAdvisor implements StreamAdvisor, CallAdvisor {
 
         return this.webClient.post().uri(u -> {
                     String domain = exchangeContext.getString(ProxyExchangeContext.CTX_LLM_PROVIDER_DOMAIN);
-                    u.scheme("https");
+                    u.scheme(exchangeContext.getActiveProvider().getProviderConfig().getSchema());
                     if (ArmoStrUtil.contains(domain, ":")) {
                         String[] ipAndPort = domain.split(":");
                         u.host(ipAndPort[0]);
@@ -165,9 +165,11 @@ public class ProxyExchangeAdvisor implements StreamAdvisor, CallAdvisor {
 	    
 	    Failover failover =  exchangeContext.getActiveProvider().getProviderConfig().getFailover();
 
+	    log.debug("request body:{}", new String(exchangeContext.getRequestBody()));
+	    
         return this.webClient.post().uri(u -> {
                     String domain = exchangeContext.getString(ProxyExchangeContext.CTX_LLM_PROVIDER_DOMAIN);
-                    u.scheme("https");
+                    u.scheme(exchangeContext.getActiveProvider().getProviderConfig().getSchema());
                     if (ArmoStrUtil.contains(domain, ":")) {
                         String[] ipAndPort = domain.split(":");
                         u.host(ipAndPort[0]);

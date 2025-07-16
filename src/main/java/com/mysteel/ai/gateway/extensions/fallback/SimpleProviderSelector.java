@@ -73,10 +73,8 @@ public class SimpleProviderSelector implements InitializingBean {
             //如果是因为APITokenUnavailable，优先选择和上次相同的llm provider，只进行api token的切换。并且也不需要判断provider rate limit
             if (reason instanceof APITokenUnavailable) {
                 LLMProvider keepTheSameProvider =  exchangeContext.getActiveProvider();
-                synchronized (keepTheSameProvider) {
-                    if (keepTheSameProvider.isAvailable() && keepTheSameProvider.attemptOfferApiTokenTo(exchangeContext)) {//double check 保证必能拿到一个可用的apiToken
-                        return Mono.just(keepTheSameProvider);
-                    }
+                if (keepTheSameProvider.attemptOfferApiTokenTo(exchangeContext)) {
+                    return Mono.just(keepTheSameProvider);
                 }
             }
             //否则都进行llm provider切换
@@ -86,9 +84,7 @@ public class SimpleProviderSelector implements InitializingBean {
                 return Mono.error(BussinessException.ALL_PROVIDER_FAILED);
             } else {
                 //切换provider
-                candidates = candidates.stream().filter(llmProvider -> {
-                    return !llmProvider.id().equals(exchangeContext.getActiveProvider().id());
-                }).toList();
+                candidates = candidates.stream().filter(exchangeContext::hasnotTryYet).toList();
             }
         }
         if (candidates.size() == 0) {
@@ -101,12 +97,14 @@ public class SimpleProviderSelector implements InitializingBean {
         }));
         List<Integer> sortedPriority =  priorityGroups.keySet().stream().sorted((t1, t2) -> {return t2 - t1;}).collect(Collectors.toList());
         int thisIndex = Math.abs(providerRoundRobinIndex.getAndIncrement());
+        //相同优先级如果存在多个供应商，则用Round Robin LoadBalancer
         for (Integer priority : sortedPriority) {
-            int index = thisIndex;
             List<LLMProvider> candidatesWithSamePriority = priorityGroups.get(priority);
-            //round robin
+            
+            //Round Robin LoadBalancer，同时也要考虑到并不是Round Robin选中的供应商就是可用的，触发并发限制的也不行
+            //所以这里增加一个for逻辑，最多进行candidatesWithSamePriority.size()次轮询
+            int index = thisIndex;
             for(int i = 0; i < candidatesWithSamePriority.size(); i++) {
-                index += i;
                 LLMProvider provider;
                 if (candidatesWithSamePriority.size() > 1) {
                     provider = candidatesWithSamePriority.get(index % candidatesWithSamePriority.size());
@@ -121,15 +119,12 @@ public class SimpleProviderSelector implements InitializingBean {
                             provider.getProviderConfig().getConcurrentCapability()).block();
                     isAllowed = rr.isAllowed();
                 }
-                if (isAllowed) {
-                    synchronized (provider) {
-                        if (provider.isAvailable() && provider.attemptOfferApiTokenTo(exchangeContext)) {//double check 保证必能拿到一个可用的apiToken
-                            return Mono.just(provider);
-                        }
-                    }
+                if (isAllowed && exchangeContext.provider(provider)) {
+                    return Mono.just(provider);
                 } else {
                     log.warn("[{}] [{}] rate limit", exchangeContext.getRequestTrackId(), provider.id());
                 }
+                index += 1;
             }
         }
         return Mono.error(BussinessException.ALL_PROVIDER_FAILED);

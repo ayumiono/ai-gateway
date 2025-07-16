@@ -65,10 +65,19 @@ public abstract class LLMProvider {
     /**
      * 确保对同一个客户端调用，每次重试，都拿到不一样的apiToken
      * @param ctx
-     * @return
+     * @return 如果已没有可用的apiToken了，则返回false
      */
     public synchronized boolean attemptOfferApiTokenTo(ProxyExchangeContext ctx) {
         return ctx.attemptProvider(this);
+    }
+    
+    /**
+     * 确保对同一个客户端调用，每次重试，都拿到不一样的apiToken
+     * @param ctx
+     * @return
+     */
+    public synchronized void offerApiTokenTo(ProxyExchangeContext ctx) {
+        ctx.attemptProvider(this);
     }
     
     private ScheduledExecutorService healthCheckWorker;
@@ -83,7 +92,7 @@ public abstract class LLMProvider {
     
     private List<String> unavaliableApiTokens;
     
-    private boolean recordAPITokenFailure(String apiToken) {
+    private synchronized boolean recordAPITokenFailure(String apiToken) {
         if (apiTokenFailCounter == null ) {
             apiTokenFailCounter = new HashMap<>();
         }
@@ -245,21 +254,19 @@ public abstract class LLMProvider {
 	protected String getMappedModel(String model) {
 	    //优先等值匹配
 	    String modelInUse = this.getProviderConfig().getModelMapping().get(model);
+	    if (ArmoStrUtil.isNotBlank(modelInUse)) {
+	        return modelInUse;
+	    }
 	    //其次正则匹配
-	    if (ArmoStrUtil.isBlank(modelInUse)) {
-	        for (String modelAlias : this.getProviderConfig().getModelMapping().keySet()) {
-	            Pattern p = Pattern.compile(modelAlias);
-	            Matcher matcher = p.matcher(model);
-	            if (matcher.find()) {
-	                modelInUse = this.getProviderConfig().getModelMapping().get(modelAlias);
-	                break;
-	            }
+	    for (String modelAlias : this.getProviderConfig().getModelMapping().keySet()) {
+            Pattern p = Pattern.compile(modelAlias);
+            Matcher matcher = p.matcher(model);
+            if (matcher.find()) {
+                modelInUse = this.getProviderConfig().getModelMapping().get(modelAlias);
+                return modelInUse;
             }
-	    }
+        }
 	    //最后匹配 *
-	    if (ArmoStrUtil.isBlank(modelInUse)) {
-	        modelInUse = this.getProviderConfig().getModelMapping().get("*");
-	    }
-	    return modelInUse;
+	    return this.getProviderConfig().getModelMapping().get("*");
 	}
 }
