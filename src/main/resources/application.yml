@@ -11,8 +11,8 @@ spring:
   data:
     redis:
       cluster:
-        nodes: [qiantai1.redis.mysteel.local:7001,qiantai2.redis.mysteel.local:7002,qiantai3.redis.mysteel.local:7003,qiantai4.redis.mysteel.local:7004,qiantai5.redis.mysteel.local:7005,qiantai6.redis.mysteel.local:7006]
-      password: bA%lrbnmtkYw
+        nodes: [qiantai1.redis.mysteel.local:7001,qiantai2.redis.mysteel.loca:7002,qiantai3.redis.mysteel.local:7003,qiantai4.redis.mysteel.local:7004,qiantai5.redis.mysteel.local:7005,qiantai6.redis.mysteel.local:7006]
+      password: beIHPjlsdgGU
       lettuce:
         pool:
           max-active: 50
@@ -153,18 +153,4 @@ llms:
         retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配
       concurrentCapability: 150 #最大处理并发量，如果超过该阀值，不能被select
       priority: 5
-token_limit:
-  - rule_name: apikey
-    rule_items: 
-    - limit_by_param: apikey
-      limit_keys:
-      - key: "sk-fede399e772043a1b25ff35528ab377add"
-        token_per_minute: 0
-  - rule_name: params
-    rule_items:
-quota:
-  redis:
-    service_name:
-    service_port:
-    timeout:
       

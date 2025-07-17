@@ -1,0 +1,97 @@
+server:
+  port: 8080
+auth:
+  jwt:
+    secretKey: LWRIgp5jES4OJ0YjY3X1rd3qMn9apNIW
+logging:
+  level: 
+    root: info
+    com.mysteel: debug
+spring:
+  data:
+    redis:
+      cluster:
+        nodes: [qtyw01.redis.mysteel.local:7001,qtyw02.redis.mysteel.local:7002,qtyw03.redis.mysteel.local:7003,qtyw04.redis.mysteel.local:7004,qtyw05.redis.mysteel.local:7005,qtyw06.redis.mysteel.local:7006]
+      password: nm6LkFlFmmY6
+      lettuce:
+        pool:
+          maxActive: 50
+          maxIdle: 5
+          minIdle: 5
+          maxWait: 500
+llms:
+  rateLimiter:
+    replenishRate: 1
+  providers:
+    - id: mysteel-bge
+      type: bge_m3
+      schema: http
+      domain: 192.168.202.10:18880
+      timeout: 120000
+      modelMapping:
+        bge_m3: bge_m3
+      retryOnFailure: #当请求失败时立即进行重试策略
+        enabled: true #是否启用失败请求重试
+        maxRetries: 3 #最大重试次数
+        retryTimeout: 30000 #重试超时时间，单位毫秒
+        retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配，如果不配置使用默认的["5.*"]
+      concurrentCapability: 200
+      priority: 5
+    - id: fosun
+      type: openai
+      domain: aiop.fosun.com
+      apiTokens: [eyJ0eXAiOiJKV1QiLCJh.eyJhcHBfa2V5IjoiNWQx.RgxPIPwWmnM7RXtAVcX2.vip2025]
+      timeout: 120000
+      modelMapping:
+        "deepseek-v3": "deepseek-v3"
+      failover:
+        enabled: true
+        failureThreshold: 3
+        successThreshold: 1
+        healthCheckInterval: 5000 #健康检测的间隔时间，单位毫秒
+        healthCheckTimeout: 5000 #健康检测的超时时间，单位毫秒
+        healthCheckModel: deepSeek-v3 #健康检测使用的模型
+        failoverOnStatus: ["401"] #需要进行 failover 的原始请求的状态码，支持正则表达式匹配
+      retryOnFailure: #当请求失败时立即进行重试策略
+        enabled: true #是否启用失败请求重试
+        maxRetries: 3 #最大重试次数
+        retryTimeout: 30000 #重试超时时间，单位毫秒
+        retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配
+      concurrentCapability: 50 #最大处理并发量，如果超过该阀值，不能被select
+      priority: 2
+      capabilities:
+        "[/v1/chat/completions]": /Fostarbot/ds/v1/chat/completions
+    - id: mysteel-ds-qwen-32b
+      type: openai
+      schema: http
+      domain: "192.168.202.10:18880"
+      modelMapping: #AI 模型映射表，用于将请求中的模型名称映射为服务提供商支持模型名称
+        "qwen-plus": 'qwen2half-32b-chat'
+        "qwen-turbo": 'qwen2half-32b-chat'
+      protocol: openai
+      retryOnFailure: #当请求失败时立即进行重试策略
+        enabled: true #是否启用失败请求重试
+        maxRetries: 3 #最大重试次数
+        retryTimeout: 30000 #重试超时时间，单位毫秒
+        retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配
+      concurrentCapability: 20 #最大处理并发量，如果超过该阀值，不能被select
+      priority: 1
+      capabilities:
+        "[/v1/chat/completions]": /ds-qwen-32b/v1/chat/completions
+    - id: mysteel-ds-qwen-32b-sft
+      type: openai
+      schema: http
+      domain: "192.168.202.10:18880"
+      modelMapping: #AI 模型映射表，用于将请求中的模型名称映射为服务提供商支持模型名称
+        "qwen2half-32b-chat-sft": "qwen2half-32b-chat"
+      protocol: openai
+      retryOnFailure: #当请求失败时立即进行重试策略
+        enabled: true #是否启用失败请求重试
+        maxRetries: 3 #最大重试次数
+        retryTimeout: 30000 #重试超时时间，单位毫秒
+        retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配
+      concurrentCapability: 20 #最大处理并发量，如果超过该阀值，不能被select
+      priority: 5
+      capabilities:
+        "[/v1/chat/completions]": /ds-qwen-32b-sft/v1/chat/completions
+      

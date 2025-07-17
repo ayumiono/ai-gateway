@@ -173,18 +173,4 @@ llms:
       priority: 5
       capabilities:
         "[/v1/chat/completions]": /ds-qwen-32b-sft/v1/chat/completions
-token_limit:
-  - rule_name: apikey
-    rule_items: 
-    - limit_by_param: apikey
-      limit_keys:
-      - key: "sk-fede399e772043a1b25ff35528ab377add"
-        token_per_minute: 0
-  - rule_name: params
-    rule_items:
-quota:
-  redis:
-    service_name:
-    service_port:
-    timeout:
       
