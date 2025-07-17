@@ -11,7 +11,7 @@ spring:
   data:
     redis:
       cluster:
-        nodes: [qiantai1.redis.mysteel.local:7001,qiantai2.redis.mysteel.loca:7002,qiantai3.redis.mysteel.local:7003,qiantai4.redis.mysteel.local:7004,qiantai5.redis.mysteel.local:7005,qiantai6.redis.mysteel.local:7006]
+        nodes: [qiantai1.redis.mysteel.local:7001,qiantai2.redis.mysteel.local:7002,qiantai3.redis.mysteel.local:7003,qiantai4.redis.mysteel.local:7004,qiantai5.redis.mysteel.local:7005,qiantai6.redis.mysteel.local:7006]
       password: beIHPjlsdgGU
       lettuce:
         pool:
