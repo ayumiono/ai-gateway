@@ -60,7 +60,7 @@ public class ProviderFallbackAdvisor implements StreamAdvisor, CallAdvisor {
 	            
 	            exchangeContext.fallbackReason(throwable);
 	            
-	            //再次尝试
+	            //再次尝试 FIXME 小心 StackOverflow
 	            callAdvisorChain.rechainAfter(this);
 	            exchangeContext.resetHttpProxyRequest();
 	            return callAdvisorChain.nextCall(exchangeContext);
@@ -88,7 +88,7 @@ public class ProviderFallbackAdvisor implements StreamAdvisor, CallAdvisor {
 	            
 	            exchangeContext.fallbackReason(throwable);
 	            
-	            //再次尝试
+	            //再次尝试 FIXME 小心 StackOverflow
 	            streamAdvisorChain.rechainAfter(this);
 	            exchangeContext.resetHttpProxyRequest();
 	            return streamAdvisorChain.nextStream(exchangeContext);

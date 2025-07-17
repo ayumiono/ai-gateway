@@ -15,10 +15,10 @@ spring:
       password: bA%lrbnmtkYw
       lettuce:
         pool:
-          max-active: 1000
-          max-idle: 10
-          min-idle: 10
-          max-wait: -1
+          max-active: 50
+          max-idle: 5
+          min-idle: 5
+          max-wait: 500
 llms:
     providers:
     - id: mysteel-bge

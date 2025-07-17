@@ -52,7 +52,6 @@ public class ProxyExchangeContext {
     private ProxyExchangeContext(ServerWebExchange exchange) {
         this.exchange = exchange;
         this.requestTrackId = UUID.randomUUID().toString();
-//        this.requestTrackId = ArmoIdUtil.getSnowflakeNextIdStr();
     }
 
     public ProxyExchangeContext addAdvisors(Advisor... advisors) {
@@ -68,9 +67,10 @@ public class ProxyExchangeContext {
                     // 将鉴权信息保存到上下文中
                     this.setAPIKey((APIKey) authentication);
                     return exchange.getRequest().getBody().flatMap(body -> {
+                        
                         byte[] bytes = new byte[body.readableByteCount()];
                         body.read(bytes);
-                        DataBufferUtils.release(body);
+                        DataBufferUtils.release(body);//释放DataBuffer
                         this.originalRequestBody = bytes;
                         this.originalRequestHeaders = exchange.getRequest().getHeaders();
 
@@ -178,19 +178,20 @@ public class ProxyExchangeContext {
      */
     private final Map<String, Object> context = new HashMap<>();
 
-    public static final String CTX_ORIGINAL_API_PATH = "apiPath";
+    //LLM Provider相关
     public static final String CTX_API_NAME = "apiName";
     public static final String CTX_LLM_PROVIDER_DOMAIN = "domain";
     public static final String CTX_MODEL = "model";
     public static final String CTX_MODEL_USED = "modelUsed";
     public static final String CTX_API_KEY = "apiKey";
-    public static final String CTX_IS_STREAM = "isStream";
-    public static final String CTX_ALLOW_FALLBACK = "allowFallback";
-    // 访问LLM供应商的apiToken
     public static final String CTX_API_TOKEN = "apiToken";
     public static final String CTX_ACTIVE_PROVIDER = "activeProvider";
-    public static final String CTX_SKIP_TRANSFORMATION = "skipTransformation";
     public static final String CTX_LLM_PROVIDER_FALLBACK_REASON = "fallbackReason";
+    
+    //LLM Provider无关
+    public static final String CTX_ORIGINAL_API_PATH = "apiPath";
+    public static final String CTX_IS_STREAM = "isStream";
+    public static final String CTX_ALLOW_FALLBACK = "allowFallback";
 
     public void setContext(String key, Object value) {
         this.context.put(key, value);
@@ -211,10 +212,6 @@ public class ProxyExchangeContext {
     public String getAPITokenInUse() {
         return this.getString(CTX_API_TOKEN);
     }
-
-//    public void setAPITokenInUse(String apiToken) {
-//        this.context.put(CTX_API_TOKEN, apiToken);
-//    }
 
     /**
      * 是否已经尝试过此provider
@@ -341,13 +338,6 @@ public class ProxyExchangeContext {
 
     private Map<LLMProvider, Set<String>> llmFallbackHistory = new HashMap<>();
     
-    public boolean needTransformation() {
-        if (this.context.containsKey(CTX_SKIP_TRANSFORMATION)) {
-            return (boolean) context.get(CTX_SKIP_TRANSFORMATION);
-        }
-        return false;
-    }
-
     private boolean checkFallbackForbidden() {
         var ref = new AtomicReference<byte[]>(this.requestBody);
         Optional<JsonNode> allowFallbackF = JacksonUtils.getAndRemovePath(ref, "allow_fallback");

@@ -84,7 +84,7 @@ public class SimpleProviderSelector implements InitializingBean {
                 //不切换provider，直接返回错误 FIXME
                 return Mono.error(BussinessException.ALL_PROVIDER_FAILED);
             } else {
-                //切换provider
+                //切换provider前过滤掉已经尝试过的provider
                 candidates = candidates.stream().filter(exchangeContext::hasnotTryYet).toList();
             }
         }
