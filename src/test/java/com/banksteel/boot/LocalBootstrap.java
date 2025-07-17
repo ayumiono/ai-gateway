@@ -11,7 +11,7 @@ import org.springframework.core.env.Environment;
 public class LocalBootstrap {
 
 	public static void main(String[] args) throws UnknownHostException {
-		ConfigurableApplicationContext application = Main.run(LocalBootstrap.class, args);
+		ConfigurableApplicationContext application = Main.run(Main.class, args);
 		Environment env = application.getEnvironment();
 		log.info("\n----------------------------------------------------------\n\t" +
                         "Application '{}' is running! Access URLs:\n\t" +
