@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import com.mysteel.ai.gateway.config.LLMs;
-import com.mysteel.ai.gateway.extensions.guard.RequestRateLimiter;
+import com.mysteel.ai.gateway.extensions.guard.RedisRequestRateLimiter;
 import com.mysteel.ai.gateway.model.ErrorMessage.BussinessException;
 import com.mysteel.ai.gateway.model.ProxyExchangeContext;
 import com.mysteel.ai.gateway.provider.LLMProvider;
@@ -51,7 +51,8 @@ public class SimpleProviderSelector implements InitializingBean {
     private List<LLMProvider> providers;
 
     @Autowired
-    private RequestRateLimiter requestRateLimiter;
+    private RedisRequestRateLimiter requestRateLimiter;
+    
     private final AtomicInteger providerRoundRobinIndex = new AtomicInteger(0);
     
     public Mono<LLMProvider> candidate(ProxyExchangeContext exchangeContext) {
@@ -116,7 +117,7 @@ public class SimpleProviderSelector implements InitializingBean {
                 if (provider.getProviderConfig().getConcurrentCapability() <= 0) {
                     isAllowed = true;
                 } else {
-                    var rr = requestRateLimiter.isAllowed("llm_provider", provider.getProviderConfig().getId(), 10/*FIXME*/, 
+                    var rr = requestRateLimiter.isAllowed("llm_provider", provider.getProviderConfig().getId(), 
                             provider.getProviderConfig().getConcurrentCapability()).block();
                     isAllowed = rr.isAllowed();
                 }

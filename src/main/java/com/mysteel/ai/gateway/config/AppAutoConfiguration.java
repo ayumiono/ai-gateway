@@ -93,8 +93,7 @@ public class AppAutoConfiguration {
     }
     
     @Bean
-    public RedisRequestRateLimiter rateRequestLimiter() {
-        InMemoryRequestRateLimiter fallback = new InMemoryRequestRateLimiter();
+    public RedisRequestRateLimiter rateRequestLimiter(InMemoryRequestRateLimiter fallback) {
         RedisRequestRateLimiter limiter = new RedisRequestRateLimiter();
         limiter.setFallback(fallback);
         return limiter;

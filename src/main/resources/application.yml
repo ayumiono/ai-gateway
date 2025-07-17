@@ -20,7 +20,9 @@ spring:
           min-idle: 5
           max-wait: 500
 llms:
-    providers:
+  rateLimiter:
+    replenishRate: 1
+  providers:
     - id: mysteel-bge
       type: bge_m3
       schema: http

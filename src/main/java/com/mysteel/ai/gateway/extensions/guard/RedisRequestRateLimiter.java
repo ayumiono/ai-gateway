@@ -8,6 +8,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
@@ -19,8 +20,14 @@ import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+/**
+ * @see https://shenyu.apache.org/blog/SPI-SourceCode-Analysis-RateLimiter-SPI/
+ */
 @Slf4j
 public class RedisRequestRateLimiter implements InitializingBean, RequestRateLimiter {
+    
+    @Value("${llms.rateLimiter.replenishRate:1}")
+    private double replenishRate;
     
     private RedisScript<List<Long>> script;
     
@@ -30,11 +37,11 @@ public class RedisRequestRateLimiter implements InitializingBean, RequestRateLim
     @Setter
     private RequestRateLimiter fallback;
     
-    public Mono<RateLimiterResponse> isAllowed(final String scope, final String id, final double replenishRate, final double burstCapacity) {
+    public Mono<RateLimiterResponse> isAllowed(final String scope, final String id, final double burstCapacity) {
         try {
             List<String> keys = getKeys(scope, id);
             List<String> scriptArgs = Arrays.asList(replenishRate + "", burstCapacity + "",
-                    Instant.now().getEpochSecond() + "", "1");
+                    Instant.now().getEpochSecond() + "", "1"/*request count*/);
             Flux<List<Long>> resultFlux = redisTemplate.execute(this.script, keys, scriptArgs);
             return resultFlux
                     .timeout(Duration.ofMillis(500))//FIXME
@@ -48,11 +55,11 @@ public class RedisRequestRateLimiter implements InitializingBean, RequestRateLim
                         return new RateLimiterResponse(allowed, tokensLeft, "redis");
                     })
                     .onErrorResume(throwable -> {
-                        return fallback.isAllowed(scope, id, replenishRate, burstCapacity);
+                        return fallback.isAllowed(scope, id, burstCapacity);
                     });
         } catch (Exception e) {
             log.error("Error determining if user allowed from redis:", e);
-            return fallback.isAllowed(scope, id, replenishRate, burstCapacity);
+            return fallback.isAllowed(scope, id, burstCapacity);
         }
     }
     

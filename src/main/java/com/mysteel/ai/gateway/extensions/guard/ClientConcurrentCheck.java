@@ -38,12 +38,12 @@ public class ClientConcurrentCheck implements StreamAdvisor, CallAdvisor {
     public Mono<DataBuffer> adviseCall(ProxyExchangeContext exchangeContext, CallAdvisorChain callAdvisorChain) {
         APIKey apiKey = exchangeContext.getAPIKey();
         String clientId = apiKey.getId();
-        return this.requestRateLimiter.isAllowed("llm_client", clientId, 10/*FIXME*/, apiKey.getRestriction().getConcurrent())
+        return this.requestRateLimiter.isAllowed("llm_client", clientId, apiKey.getRestriction().getConcurrent())
         .flatMap(rateLimiterResponse -> {
             if (rateLimiterResponse.isAllowed()) {
                 return callAdvisorChain.nextCall(exchangeContext);
             } else {
-                return Mono.error(BussinessException.CONCURRENT_LIMIT);
+                return Mono.error(BussinessException.TOO_MANY_REQUEST);
             }
         });
     }
@@ -52,12 +52,12 @@ public class ClientConcurrentCheck implements StreamAdvisor, CallAdvisor {
     public Flux<DataBuffer> adviseStream(ProxyExchangeContext exchangeContext, StreamAdvisorChain streamAdvisorChain) {
         APIKey apiKey = exchangeContext.getAPIKey();
         String clientId = apiKey.getId();
-        return this.requestRateLimiter.isAllowed("llm_client", clientId, 10/*FIXME*/, apiKey.getRestriction().getConcurrent())
+        return this.requestRateLimiter.isAllowed("llm_client", clientId, apiKey.getRestriction().getConcurrent())
         .flatMapMany(rateLimiterResponse -> {
             if (rateLimiterResponse.isAllowed()) {
                 return streamAdvisorChain.nextStream(exchangeContext);
             } else {
-                return Flux.error(BussinessException.CONCURRENT_LIMIT);
+                return Flux.error(BussinessException.TOO_MANY_REQUEST);
             }
         });
     }
