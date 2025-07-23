@@ -30,7 +30,7 @@ public class ProtocolTransformAdvisor implements CallAdvisor, StreamAdvisor {
 	
 	@Override
 	public String getName() {
-		return "provider_selector";
+		return "protocol_transform";
 	}
 
 	@Override
@@ -213,7 +213,7 @@ public class ProtocolTransformAdvisor implements CallAdvisor, StreamAdvisor {
                 log.error(e.getMessage(), e);
             }
             
-            log.debug("[onHttpRequestBody] [{}] newBody={}", ctx.getRequestTrackId(), activeProvider.id());
+            log.debug("[onHttpRequestBody] [{}] newBody={}", ctx.getRequestTrackId(), new String(body));
             try {
                 handler.onRequestBody(ctx, body, apiName);
             } catch (RequestBodyHandleException e) {

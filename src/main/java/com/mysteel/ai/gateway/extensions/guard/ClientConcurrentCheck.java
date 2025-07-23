@@ -11,8 +11,10 @@ import com.mysteel.ai.gateway.model.ErrorMessage.BussinessException;
 import com.mysteel.ai.gateway.model.ProxyExchangeContext;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 /**
  * global share singleton
@@ -20,6 +22,7 @@ import reactor.core.publisher.Mono;
  * priority: DEFAULT_CHAT_MEMORY_PRECEDENCE_ORDER + 2
  */
 @RequiredArgsConstructor
+@Slf4j
 public class ClientConcurrentCheck implements StreamAdvisor, CallAdvisor {
     
     private final RequestRateLimiter requestRateLimiter;
@@ -36,9 +39,13 @@ public class ClientConcurrentCheck implements StreamAdvisor, CallAdvisor {
 
     @Override
     public Mono<DataBuffer> adviseCall(ProxyExchangeContext exchangeContext, CallAdvisorChain callAdvisorChain) {
+        
+        log.debug("[{}] {} adviseCall invoked", exchangeContext.getRequestTrackId(), getName());
+        
         APIKey apiKey = exchangeContext.getAPIKey();
         String clientId = apiKey.getId();
         return this.requestRateLimiter.isAllowed("llm_client", clientId, apiKey.getRestriction().getConcurrent())
+        .publishOn(Schedulers.boundedElastic())
         .flatMap(rateLimiterResponse -> {
             if (rateLimiterResponse.isAllowed()) {
                 return callAdvisorChain.nextCall(exchangeContext);
@@ -50,9 +57,13 @@ public class ClientConcurrentCheck implements StreamAdvisor, CallAdvisor {
 
     @Override
     public Flux<DataBuffer> adviseStream(ProxyExchangeContext exchangeContext, StreamAdvisorChain streamAdvisorChain) {
+        
+        log.debug("[{}] {} adviseStream invoked", exchangeContext.getRequestTrackId(), getName());
+        
         APIKey apiKey = exchangeContext.getAPIKey();
         String clientId = apiKey.getId();
         return this.requestRateLimiter.isAllowed("llm_client", clientId, apiKey.getRestriction().getConcurrent())
+        .publishOn(Schedulers.boundedElastic())
         .flatMapMany(rateLimiterResponse -> {
             if (rateLimiterResponse.isAllowed()) {
                 return streamAdvisorChain.nextStream(exchangeContext);

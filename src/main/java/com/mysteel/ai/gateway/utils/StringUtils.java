@@ -15,4 +15,8 @@ public class StringUtils {
         return false;
     }
     
+    public static void main(String[] args) {
+        System.out.println(matchStatus(503, new String[] {"4.*"}));
+    }
+    
 }

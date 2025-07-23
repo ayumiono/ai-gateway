@@ -14,8 +14,8 @@ import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.scripting.support.ResourceScriptSource;
+import org.springframework.stereotype.Component;
 
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -24,6 +24,7 @@ import reactor.core.publisher.Mono;
  * @see https://shenyu.apache.org/blog/SPI-SourceCode-Analysis-RateLimiter-SPI/
  */
 @Slf4j
+@Component
 public class RedisRequestRateLimiter implements InitializingBean, RequestRateLimiter {
     
     @Value("${llms.rateLimiter.replenishRate:1}")
@@ -34,7 +35,6 @@ public class RedisRequestRateLimiter implements InitializingBean, RequestRateLim
     @Autowired
     private ReactiveRedisTemplate<String, String> redisTemplate;
     
-    @Setter
     private RequestRateLimiter fallback;
     
     public Mono<RateLimiterResponse> isAllowed(final String scope, final String id, final double burstCapacity) {
@@ -81,5 +81,6 @@ public class RedisRequestRateLimiter implements InitializingBean, RequestRateLim
     @Override
     public void afterPropertiesSet() throws Exception {
         this.script = redisScript("/META-INF/script/request_rate_limiter.lua");
+        this.fallback = new InMemoryRequestRateLimiter(this.replenishRate);
     }
 }

@@ -75,7 +75,7 @@ public class ProxyExchangeAdvisor implements StreamAdvisor, CallAdvisor {
                         u.host(ipAndPort[0]);
                         u.port(Integer.parseInt(ipAndPort[1]));
                     } else {
-                        u.host(exchangeContext.getString(ProxyExchangeContext.CTX_LLM_PROVIDER_DOMAIN));
+                        u.host(domain);
                     }
                     u.path(exchangeContext.getString(ProxyExchangeContext.CTX_API_NAME));
                     URI uri = u.build();
@@ -139,7 +139,7 @@ public class ProxyExchangeAdvisor implements StreamAdvisor, CallAdvisor {
                     }
                     
                     if (throwable instanceof CanRetryException) {
-                      //如果匹配retry status code但超过了重试次数限制，CanRetryException也会在这里被捕获
+                        //如果匹配retry status code但超过了重试次数限制，CanRetryException也会在这里被捕获
                         return new LLMProviderUnavailableException(String.format("重试失败%d次后依旧失败，即将尝试切换provider后重试", retryOnFailure.getMaxRetries() - 1), throwable);
                     }
                     
@@ -179,7 +179,7 @@ public class ProxyExchangeAdvisor implements StreamAdvisor, CallAdvisor {
                         u.host(ipAndPort[0]);
                         u.port(Integer.parseInt(ipAndPort[1]));
                     } else {
-                        u.host(exchangeContext.getString(ProxyExchangeContext.CTX_LLM_PROVIDER_DOMAIN));
+                        u.host(domain);
                     }
                     u.path(exchangeContext.getString(ProxyExchangeContext.CTX_API_NAME));
                     URI uri = u.build();
@@ -243,7 +243,7 @@ public class ProxyExchangeAdvisor implements StreamAdvisor, CallAdvisor {
                     }
                     
                     if (throwable instanceof CanRetryException) {
-                      //如果匹配retry status code但超过了重试次数限制，CanRetryException也会在这里被捕获
+                        //如果匹配retry status code但超过了重试次数限制，CanRetryException也会在这里被捕获
                         return new LLMProviderUnavailableException(String.format("重试失败%d次后依旧失败，即将尝试切换provider后重试", retryOnFailure.getMaxRetries() - 1), throwable);
                     }
                     
