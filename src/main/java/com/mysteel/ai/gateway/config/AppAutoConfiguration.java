@@ -19,8 +19,6 @@ import org.springframework.security.web.server.authentication.AuthenticationWebF
 import org.springframework.security.web.server.authentication.ServerAuthenticationFailureHandler;
 import org.springframework.security.web.server.context.NoOpServerSecurityContextRepository;
 
-import com.mysteel.ai.gateway.extensions.guard.InMemoryRequestRateLimiter;
-import com.mysteel.ai.gateway.extensions.guard.RedisRequestRateLimiter;
 import com.mysteel.ai.gateway.model.ErrorMessage;
 import com.mysteel.ai.gateway.utils.JacksonUtils;
 
@@ -90,12 +88,5 @@ public class AppAutoConfiguration {
                 .securityContextRepository(NoOpServerSecurityContextRepository.getInstance())
                 .addFilterAt(new APIKeyAuthenticationFilter(tokenProvider), SecurityWebFiltersOrder.HTTP_BASIC)
                 .build();
-    }
-    
-    @Bean
-    public RedisRequestRateLimiter rateRequestLimiter(InMemoryRequestRateLimiter fallback) {
-        RedisRequestRateLimiter limiter = new RedisRequestRateLimiter();
-        limiter.setFallback(fallback);
-        return limiter;
     }
 }

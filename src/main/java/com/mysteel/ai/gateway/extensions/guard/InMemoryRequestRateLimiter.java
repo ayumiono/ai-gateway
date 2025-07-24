@@ -3,19 +3,14 @@ package com.mysteel.ai.gateway.extensions.guard;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
-
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
 
 @RequiredArgsConstructor
-@Component
 public class InMemoryRequestRateLimiter implements RequestRateLimiter {
     
-    @Value("${llms.rateLimiter.replenishRate:1}")
-    private double replenishRate;
+    private final double replenishRate;
 
     private static class TokenBucketRateLimiter {
 

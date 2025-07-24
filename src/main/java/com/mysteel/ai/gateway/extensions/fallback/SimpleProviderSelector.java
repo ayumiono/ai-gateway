@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import com.mysteel.ai.gateway.config.LLMs;
-import com.mysteel.ai.gateway.extensions.guard.RedisRequestRateLimiter;
+import com.mysteel.ai.gateway.extensions.guard.RequestRateLimiter;
 import com.mysteel.ai.gateway.model.ErrorMessage.BussinessException;
 import com.mysteel.ai.gateway.model.ProxyExchangeContext;
 import com.mysteel.ai.gateway.provider.LLMProvider;
@@ -51,7 +51,7 @@ public class SimpleProviderSelector implements InitializingBean {
     private List<LLMProvider> providers;
 
     @Autowired
-    private RedisRequestRateLimiter requestRateLimiter;
+    private RequestRateLimiter requestRateLimiter;
     
     private final AtomicInteger providerRoundRobinIndex = new AtomicInteger(0);
     

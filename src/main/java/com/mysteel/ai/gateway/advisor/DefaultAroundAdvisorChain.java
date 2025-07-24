@@ -26,6 +26,9 @@ import io.micrometer.observation.contextpropagation.ObservationThreadLocalAccess
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+/**
+ * @see org.springframework.ai.chat.client.advisor.DefaultAroundAdvisorChain
+ */
 public class DefaultAroundAdvisorChain implements BaseAdvisorChain {
     
     public static final AdvisorObservationConvention DEFAULT_OBSERVATION_CONVENTION = new DefaultAdvisorObservationConvention();
