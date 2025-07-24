@@ -29,7 +29,7 @@ llms:
       domain: 172.18.45.12:8880
       timeout: 120000
       modelMapping:
-        bge_m3: bge_m3
+        bge-m3: bge_m3
       retryOnFailure: #当请求失败时立即进行重试策略
         enabled: true #是否启用失败请求重试
         maxRetries: 1 #最大重试次数
@@ -90,7 +90,7 @@ llms:
         retryTimeout: 30000 #重试超时时间，单位毫秒
         retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配
       concurrentCapability: -1 #最大处理并发量，如果超过该阀值，不能被select
-      priority: 5
+      priority: 8
       capabilities:
         "[/v1/chat/completions]": /Fostarbot/ds/v1/chat/completions
     - id: mysteel-deepseek-r1_1
@@ -126,7 +126,7 @@ llms:
       schema: http
       domain: "172.18.45.12:8880"
       modelMapping: #AI 模型映射表，用于将请求中的模型名称映射为服务提供商支持模型名称
-        "qwen2.5-32b-chat": 'qwen2half-32b-chat'
+        "deepseek-r1-distill-qwen-32b": 'qwen2half-32b-chat'
       protocol: openai
       retryOnFailure: #当请求失败时立即进行重试策略
         enabled: true #是否启用失败请求重试
@@ -142,7 +142,7 @@ llms:
       schema: http
       domain: "172.18.45.12:8880"
       modelMapping: #AI 模型映射表，用于将请求中的模型名称映射为服务提供商支持模型名称
-        "qwen2half-32b-chat-sft": "qwen2half-32b-chat"
+        "deepseek-r1-distill-qwen-32b-sft": "qwen2half-32b-chat"
       protocol: openai
       retryOnFailure: #当请求失败时立即进行重试策略
         enabled: true #是否启用失败请求重试
@@ -172,7 +172,7 @@ llms:
       schema: http
       domain: "172.18.45.12:8501"
       modelMapping: #AI 模型映射表，用于将请求中的模型名称映射为服务提供商支持模型名称
-        "qwen2.5-72B-instruct": 'qwen2.5-72B-instruct'
+        "qwen2.5-72b-instruct": 'qwen2.5-72B-instruct'
       protocol: openai
       retryOnFailure: #当请求失败时立即进行重试策略
         enabled: true #是否启用失败请求重试
