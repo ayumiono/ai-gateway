@@ -14,6 +14,8 @@ public class Config {
     public static String PathOpenAIChatCompletions = "/v1/chat/completions";
     public static String PathOpenAIEmbeddings = "/v1/embeddings";
     
+    public static String PathBgeM3Embeddings = "/bge-m3/embeddings";
+    
     private Map<String, ProviderConfig[]> llmProviders;
 
     @Data

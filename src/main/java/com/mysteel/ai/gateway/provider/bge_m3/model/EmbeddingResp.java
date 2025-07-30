@@ -10,8 +10,10 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include;
 @JsonInclude(Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record EmbeddingResp(
-        @JsonProperty("code") Integer code,
-        @JsonProperty("data") Data data) {
+        @JsonProperty("code") int code,
+        @JsonProperty("data") Data data,
+        @JsonProperty("message") String message,
+        @JsonProperty("success") boolean success) {
     
     public record Data(
             @JsonProperty("text") List<String> text,

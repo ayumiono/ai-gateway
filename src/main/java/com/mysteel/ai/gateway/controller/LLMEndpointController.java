@@ -35,6 +35,20 @@ public class LLMEndpointController {
     @Autowired
     private RequestRateLimiter rateLimiter;
     
+    @PostMapping("/bge-m3/embeddings")
+    public Mono<Void> embeddingsForBgeM3(ServerWebExchange exchange) {
+        ProxyExchangeContext exchangeContext = ProxyExchangeContext.from(exchange);
+        //手动设置model=bge-m3，保证逻辑通畅
+        exchangeContext.setContext(ProxyExchangeContext.CTX_MODEL, "bge-m3");
+        Flux<DataBuffer> responseEntity =exchangeContext.addAdvisors(
+                new Gatekeeper(),
+                new ProtocolTransformAdvisor(),
+                new ProviderFallbackAdvisor(selector),
+                new ProxyExchangeAdvisor(webClient)
+                ).execute();
+        return exchange.getResponse().writeAndFlushWith(responseEntity.map(Flux::just));
+    }
+    
 	@PostMapping("/v1/embeddings")
 	public Mono<Void> embeddings(ServerWebExchange exchange) {
 	    Flux<DataBuffer> responseEntity =ProxyExchangeContext.from(exchange).addAdvisors(

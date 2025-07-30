@@ -66,12 +66,14 @@ public class ProxyExchangeContext {
                 .map(SecurityContext::getAuthentication).flatMapMany(authentication -> {
                     // 将鉴权信息保存到上下文中
                     this.setAPIKey((APIKey) authentication);
-                    return exchange.getRequest().getBody().flatMap(body -> {
-                        
-                        byte[] bytes = new byte[body.readableByteCount()];
-                        body.read(bytes);
-                        DataBufferUtils.release(body);//释放DataBuffer
-                        this.originalRequestBody = bytes;
+                    return DataBufferUtils.join(exchange.getRequest().getBody()).map(dataBuffer -> {
+                        byte[] bytes = new byte[dataBuffer.readableByteCount()];
+                        dataBuffer.read(bytes);
+                        DataBufferUtils.release(dataBuffer);//释放DataBuffer
+                        return bytes;
+                    }).flatMapMany(body -> {
+                        this.originalRequestBody = body;
+                        log.debug("original request body:{}", new String(this.originalRequestBody));
                         this.originalRequestHeaders = exchange.getRequest().getHeaders();
 
                         resetHttpProxyRequest();

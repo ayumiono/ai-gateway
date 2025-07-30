@@ -125,6 +125,7 @@ public class QwenProvider extends LLMProvider
             String model = JacksonUtils.get(body, "model").get().asText();
             String modelInUse = getMappedModel(model);
             byte[] newBody = JacksonUtils.setField(body, "model", modelInUse);
+            ctx.setContext(ProxyExchangeContext.CTX_MODEL_USED, modelInUse);
             return newBody;
         }
         if (ArmoStrUtil.equalsIgnoreCase(apiName, Config.PathOpenAIChatCompletions)) {
