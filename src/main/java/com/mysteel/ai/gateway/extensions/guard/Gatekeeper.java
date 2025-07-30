@@ -14,6 +14,7 @@ import com.mysteel.ai.gateway.model.ErrorMessage.BussinessException;
 import com.mysteel.ai.gateway.model.ProxyExchangeContext;
 import com.mysteel.ai.gateway.utils.JacksonUtils;
 import com.mysteel.armoury.component.commons.core.collection.ArmoCollUtil;
+import com.mysteel.armoury.component.commons.core.utils.ArmoStrUtil;
 
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
@@ -42,49 +43,59 @@ public class Gatekeeper implements StreamAdvisor, CallAdvisor {
 	    
 	    log.debug("[{}] {} adviseCall invoked", exchangeContext.getRequestTrackId(), getName());
         
-	    //从请求报文中获取model字段
-        Optional<JsonNode> modelNode = JacksonUtils.get(exchangeContext.getRequestBody(), "model");
-        if (!modelNode.isPresent()) {
-            //没有model参数，抛错
-            return Mono.error(BussinessException.MODEL_MISSING);
-//            return Mono.just(exchangeContext.wrapperJsonBody(ErrorMessage.MODEL_MISSING));
-        }
-        
-        String model = modelNode.get().asText();
-        exchangeContext.setContext(ProxyExchangeContext.CTX_MODEL, model);
+	    if (ArmoStrUtil.isBlank(exchangeContext.getString(ProxyExchangeContext.CTX_MODEL))) {
+	        //从请求报文中获取model字段
+	        Optional<JsonNode> modelNode = JacksonUtils.get(exchangeContext.getRequestBody(), "model");
+	        if (!modelNode.isPresent()) {
+	            //没有model参数，抛错
+	            return Mono.error(BussinessException.MODEL_MISSING);
+	        }
+	        String model = modelNode.get().asText();
+	        if (ArmoStrUtil.isBlank(model)) {
+	            //没有model参数，抛错
+                return Mono.error(BussinessException.MODEL_MISSING);
+	        }
+	        exchangeContext.setContext(ProxyExchangeContext.CTX_MODEL, model);
+	    }
         
         //检查当前api key是否有权防问该模型
         APIKey apiKey = exchangeContext.getAPIKey();
+        String model = exchangeContext.getString(ProxyExchangeContext.CTX_MODEL);
         
         if (!ArmoCollUtil.containsAny(apiKey.getRestriction().getModels(), model)) {
             //没有此model访问权限参数，断开处理链直接返回错误信息
             return Mono.error(BussinessException.INCORRECT_API_KEY);
-//            return Mono.just(exchangeContext.wrapperJsonBody(ErrorMessage.INCORRECT_API_KEY));
         }
         return callAdvisorChain.nextCall(exchangeContext);
 	}
 
 	@Override
 	public Flux<DataBuffer> adviseStream(ProxyExchangeContext exchangeContext, StreamAdvisorChain streamAdvisorChain) {
+	    
 	    log.debug("{} adviseStream invoked", getName());
-        //从请求报文中获取model字段
-        Optional<JsonNode> modelNode = JacksonUtils.get(exchangeContext.getRequestBody(), "model");
-        if (!modelNode.isPresent()) {
-            //没有model参数，抛错
-            return Flux.error(BussinessException.MODEL_MISSING);
-//            return Flux.just(exchangeContext.wrapperJsonBody(ErrorMessage.MODEL_MISSING));
+	    
+	    if (ArmoStrUtil.isBlank(exchangeContext.getString(ProxyExchangeContext.CTX_MODEL))) {
+            //从请求报文中获取model字段
+            Optional<JsonNode> modelNode = JacksonUtils.get(exchangeContext.getRequestBody(), "model");
+            if (!modelNode.isPresent()) {
+                //没有model参数，抛错
+                return Flux.error(BussinessException.MODEL_MISSING);
+            }
+            String model = modelNode.get().asText();
+            if (ArmoStrUtil.isBlank(model)) {
+                //没有model参数，抛错
+                return Flux.error(BussinessException.MODEL_MISSING);
+            }
+            exchangeContext.setContext(ProxyExchangeContext.CTX_MODEL, model);
         }
-        
-        String model = modelNode.get().asText();
-        exchangeContext.setContext(ProxyExchangeContext.CTX_MODEL, model);
         
         //检查当前api key是否有权防问该模型
         APIKey apiKey = exchangeContext.getAPIKey();
+        String model = exchangeContext.getString(ProxyExchangeContext.CTX_MODEL);
         
         if (!ArmoCollUtil.containsAny(apiKey.getRestriction().getModels(), model)) {
             //没有此model访问权限参数，断开处理链直接返回错误信息
             return Flux.error(BussinessException.INCORRECT_API_KEY);
-//            return Flux.just(exchangeContext.wrapperJsonBody(ErrorMessage.INCORRECT_API_KEY));
         }
         
         //如果没有，则断开处理链直接返回错误信息

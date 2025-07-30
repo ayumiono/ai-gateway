@@ -259,6 +259,7 @@ public abstract class LLMProvider implements ApiNameHandler {
         String modelInUse = getMappedModel(model);
         log.debug("[{}] model alias is {}, modelToUse is {}", ctx.getRequestTrackId(), model, modelInUse);
         byte[] newBody = JacksonUtils.setField(requestBody, "model", modelInUse);
+        ctx.setContext(ProxyExchangeContext.CTX_MODEL_USED, modelInUse);
         return newBody;
 	}
 	

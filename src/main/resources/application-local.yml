@@ -29,7 +29,7 @@ llms:
       domain: 192.168.202.10:18880
       timeout: 120000
       modelMapping:
-        bge_m3: bge_m3
+        bge-m3: bge_m3
       retryOnFailure: #当请求失败时立即进行重试策略
         enabled: true #是否启用失败请求重试
         maxRetries: 3 #最大重试次数
