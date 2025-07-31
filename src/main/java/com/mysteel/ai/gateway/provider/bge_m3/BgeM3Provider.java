@@ -80,7 +80,7 @@ public class BgeM3Provider extends LLMProvider implements RequestHeadersHandler,
             }
             List<Embedding> embeddings = new ArrayList<>();
             for (int i = 0; i < resp.data().dense().size(); i++) {
-                float[] embedding = resp.data().dense().get(i);
+                double[] embedding = resp.data().dense().get(i);
                 Embedding _embedding = new Embedding(i, embedding, "embedding");
                 embeddings.add(_embedding);
             }

@@ -35,7 +35,7 @@ llms:
         maxRetries: 3 #最大重试次数
         retryTimeout: 30000 #重试超时时间，单位毫秒
         retryOnStatus: ["5.*"] #需要进行重试的原始请求的状态码，支持正则表达式匹配，如果不配置使用默认的["5.*"]
-      concurrentCapability: 200
+      concurrentCapability: -1
       priority: 5
     - id: aliyuncs
       type: qwen

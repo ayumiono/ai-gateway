@@ -17,5 +17,5 @@ public record EmbeddingResp(
     
     public record Data(
             @JsonProperty("text") List<String> text,
-            @JsonProperty("dense") List<float[]> dense) {}
+            @JsonProperty("dense") List<double[]> dense) {}
 }

@@ -17,7 +17,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record Embedding(
         @JsonProperty("index") Integer index,
-        @JsonProperty("embedding") float[] embedding,
+        @JsonProperty("embedding") double[] embedding,
         @JsonProperty("object") String object) { // @formatter:on
 
     /**
@@ -27,7 +27,7 @@ public record Embedding(
      * @param embedding The embedding vector, which is a list of floats. The length of
      * vector depends on the model.
      */
-    public Embedding(Integer index, float[] embedding) {
+    public Embedding(Integer index, double[] embedding) {
         this(index, embedding, "embedding");
     }
 
