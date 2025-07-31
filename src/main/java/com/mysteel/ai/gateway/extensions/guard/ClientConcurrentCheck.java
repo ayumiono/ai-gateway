@@ -8,6 +8,7 @@ import com.mysteel.ai.gateway.advisor.api.StreamAdvisor;
 import com.mysteel.ai.gateway.advisor.api.StreamAdvisorChain;
 import com.mysteel.ai.gateway.model.APIKey;
 import com.mysteel.ai.gateway.model.ErrorMessage.BussinessException;
+import com.mysteel.armoury.component.commons.core.utils.ArmoStrUtil;
 import com.mysteel.ai.gateway.model.ProxyExchangeContext;
 
 import lombok.RequiredArgsConstructor;
@@ -44,6 +45,10 @@ public class ClientConcurrentCheck implements StreamAdvisor, CallAdvisor {
         
         APIKey apiKey = exchangeContext.getAPIKey();
         String clientId = apiKey.getId();
+        //TODO 临时
+        if (ArmoStrUtil.isBlank(clientId)) {
+            clientId = apiKey.getName();
+        }
         return this.requestRateLimiter.isAllowed("llm_client", clientId, apiKey.getRestriction().getConcurrent())
         .publishOn(Schedulers.boundedElastic())
         .flatMap(rateLimiterResponse -> {
@@ -62,6 +67,10 @@ public class ClientConcurrentCheck implements StreamAdvisor, CallAdvisor {
         
         APIKey apiKey = exchangeContext.getAPIKey();
         String clientId = apiKey.getId();
+        //TODO 临时
+        if (ArmoStrUtil.isBlank(clientId)) {
+            clientId = apiKey.getName();
+        }
         return this.requestRateLimiter.isAllowed("llm_client", clientId, apiKey.getRestriction().getConcurrent())
         .publishOn(Schedulers.boundedElastic())
         .flatMapMany(rateLimiterResponse -> {

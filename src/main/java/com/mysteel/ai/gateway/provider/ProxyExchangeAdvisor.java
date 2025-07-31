@@ -151,7 +151,7 @@ public class ProxyExchangeAdvisor implements StreamAdvisor, CallAdvisor {
                 })
                 .doOnCancel(() -> {
                     //当客户端中断请求（如超过read timeout）时，会触发onCancel
-                    log.error("{} Request canceled", exchangeContext.toString());
+                    log.info("{} Request canceled", exchangeContext.toString());
                 })
                 // 将advisor chain执行Scheduler从WebClient reactor scheduler切换成boundedElastic，以支持某些advisor中的block操作
                 .publishOn(Schedulers.boundedElastic());
@@ -255,7 +255,7 @@ public class ProxyExchangeAdvisor implements StreamAdvisor, CallAdvisor {
                 })
                 .doOnCancel(() -> {
                     //当客户端中断请求（如超过read timeout）时，会触发onCancel
-                    log.error("{} Request canceled", exchangeContext.toString());
+                    log.info("{} Request canceled", exchangeContext.toString());
                 })
                 // 将advisor chain执行Scheduler从WebClient reactor scheduler切换成boundedElastic，以支持某些advisor中的block操作
                 .publishOn(Schedulers.boundedElastic());

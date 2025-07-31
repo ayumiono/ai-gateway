@@ -52,7 +52,9 @@ public class RedisRequestRateLimiter implements InitializingBean, RequestRateLim
                     .map(results -> {
                         boolean allowed = results.get(0) == 1L;
                         Long tokensLeft = results.get(1);
-                        return new RateLimiterResponse(allowed, tokensLeft, "redis");
+                        RateLimiterResponse r = new RateLimiterResponse(allowed, tokensLeft, "redis");
+                        log.debug("【{}】 redis rate limiter: {}", id, r);
+                        return r;
                     })
                     .onErrorResume(throwable -> {
                         return fallback.isAllowed(scope, id, burstCapacity);
