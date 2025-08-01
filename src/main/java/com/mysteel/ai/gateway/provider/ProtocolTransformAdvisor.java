@@ -205,9 +205,9 @@ public class ProtocolTransformAdvisor implements CallAdvisor, StreamAdvisor {
             byte[] body = ctx.getRequestBody();
             try {
                 byte[] newBody = activeProvider.getProviderConfig().replaceByCustomSettings(body);
-                if (activeProvider.getProviderConfig().isOpenAIProtocol()) {
-                    newBody = normalizeOpenAiRequestBody(ctx, newBody);
-                }
+//                if (activeProvider.getProviderConfig().isOpenAIProtocol()) {
+//                    newBody = normalizeOpenAiRequestBody(ctx, newBody);
+//                }
                 body = newBody;
             } catch (Exception e) {
                 log.error(e.getMessage(), e);
