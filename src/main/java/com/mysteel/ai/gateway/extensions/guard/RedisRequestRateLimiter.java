@@ -40,7 +40,7 @@ public class RedisRequestRateLimiter implements InitializingBean, RequestRateLim
     public Mono<RateLimiterResponse> isAllowed(final String scope, final String id, final double burstCapacity) {
         try {
             List<String> keys = getKeys(scope, id);
-            List<String> scriptArgs = Arrays.asList(replenishRate + "", burstCapacity + "",
+            List<String> scriptArgs = Arrays.asList(burstCapacity + "", burstCapacity + "",
                     Instant.now().getEpochSecond() + "", "1"/*request count*/);
             Flux<List<Long>> resultFlux = redisTemplate.execute(this.script, keys, scriptArgs);
             return resultFlux
