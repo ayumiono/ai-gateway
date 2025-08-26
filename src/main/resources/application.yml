@@ -52,6 +52,8 @@ llms:
         qwen-max-latest: qwen-max-latest
         deepseek-v3: deepseek-v3
         deepseek-r1: deepseek-r1
+        qwen3-32b: qwen3-32b
+        qwen3-30b-a3b: qwen3-30b-a3b
       protocol: openai #插件对外提供的 API 接口契约。目前支持以下取值：openai（默认值，使用 OpenAI 的接口契约）、original（使用目标服务提供商的原始接口契约）
       failover: #配置 apiToken 的 failover 策略，当 apiToken 不可用时，将其移出 apiToken 列表，待健康检测通过后重新添加回 apiToken 列表
         enabled: true #是否启用 apiToken 的 failover 机制
