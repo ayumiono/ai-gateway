@@ -1,7 +1,9 @@
 package com.mysteel.ai.gateway.controller;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClient;
@@ -20,7 +22,11 @@ import com.mysteel.ai.gateway.provider.ProxyExchangeAdvisor;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.time.Duration;
+import java.time.Instant;
+
 @RestController
+@Slf4j
 public class LLMEndpointController {
     
     @Autowired
@@ -62,13 +68,36 @@ public class LLMEndpointController {
 	
 	@PostMapping("/v1/chat/completions")
 	public Mono<Void> chatCompletions(ServerWebExchange exchange) {
-		Flux<DataBuffer> streaming = ProxyExchangeContext.from(exchange).addAdvisors(
-		        new Gatekeeper(),
-		        new ProtocolTransformAdvisor(),
-		        new ProxyExchangeAdvisor(webClient),
-		        new ClientConcurrentCheck(rateLimiter),
-		        new ProviderFallbackAdvisor(selector)
-		        ).execute();
-		return exchange.getResponse().writeAndFlushWith(streaming.map(Flux::just));
+		Instant startTime = Instant.now();
+		String authHeader = exchange.getRequest()
+				.getHeaders()
+				.getFirst(HttpHeaders.AUTHORIZATION);
+
+		return Mono.defer(() -> {
+
+					Flux<DataBuffer> streaming = ProxyExchangeContext.from(exchange).addAdvisors(
+							new Gatekeeper(),
+							new ProtocolTransformAdvisor(),
+							new ProxyExchangeAdvisor(webClient),
+							new ClientConcurrentCheck(rateLimiter),
+							new ProviderFallbackAdvisor(selector)
+					).execute();
+					return exchange.getResponse().writeAndFlushWith(streaming.map(Flux::just));
+				})
+				.doOnSubscribe(subscription -> {
+					// 请求开始时间记录
+					log.info(authHeader + "：Request started at: " + startTime);
+				})
+				.doOnSuccess(aVoid -> {
+					Instant endTime = Instant.now();
+					Duration duration = Duration.between(startTime, endTime);
+					log.info(authHeader + "：Request completed in: " + duration.toMillis() + "ms");
+				})
+				.doOnError(throwable -> {
+					Instant endTime = Instant.now();
+					Duration duration = Duration.between(startTime, endTime);
+					log.info(authHeader + "：Request failed after: " + duration.toMillis() + "ms, Error: " + throwable.getMessage());
+				});
 	}
+
 }
