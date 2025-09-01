@@ -2,10 +2,10 @@ package com.mysteel.ai.gateway.schedule;
 
 import lombok.Data;
 
-import java.util.Set;
+import java.util.List;
 
 @Data
-public class AiModelInfo {
+public class AiRouteModelRule {
 
     /**
      * 编号
@@ -40,7 +40,7 @@ public class AiModelInfo {
     /**
      * key
      */
-    private Set<String> keys;
+    private List<String> keys;
 
     /**
      * 模型访问地址

@@ -3,9 +3,8 @@ package com.mysteel.ai.gateway.schedule;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
-import java.util.SortedMap;
-import java.util.TreeMap;
 
 @Data
 public class AiRouteInfo {
@@ -52,8 +51,8 @@ public class AiRouteInfo {
     /**
      * 目标模型列表
      */
-    private TreeMap<Double, AiModelInfo> modelInfos;
-
+//    private TreeMap<Double, AiModelInfo> modelInfos;
+    private List<AiRouteModelRule> modelInfos;
     /**
      * 允许的鉴权
      */
