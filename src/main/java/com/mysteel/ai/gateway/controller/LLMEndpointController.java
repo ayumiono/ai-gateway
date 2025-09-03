@@ -163,7 +163,6 @@ public class LLMEndpointController {
 							new Gatekeeper(),
 							new ProtocolTransformAdvisor(),
 							new ProxyExchangeAdvisor(webClient),
-							new ClientConcurrentCheck(rateLimiter),
 							new ProviderFallbackAdvisor(selector)
 					).execute();
 					return exchange.getResponse().writeAndFlushWith(streaming.map(Flux::just));

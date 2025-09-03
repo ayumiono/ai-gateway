@@ -94,6 +94,8 @@ public class ProxyExchangeAdvisor implements StreamAdvisor, CallAdvisor {
                     } else if (StringUtils.matchStatus(resp.statusCode().value(), retryOnFailure.getRetryOnStatus())) {
                         return Mono.error(new CanRetryException());
                     } else {
+                        log.warn("[{}] 错误响应码:{}", exchangeContext.getRequestTrackId(), resp.statusCode().value());
+
                         return Mono.error(new LLMProviderUnavailableException("错误响应码，即将尝试切换provider后重试"));
                     }
                 })
@@ -198,6 +200,7 @@ public class ProxyExchangeAdvisor implements StreamAdvisor, CallAdvisor {
                     } else if (StringUtils.matchStatus(resp.statusCode().value(), retryOnFailure.getRetryOnStatus())) {
                         return Flux.error(new CanRetryException());
                     } else {
+                        log.warn("[{}] 错误响应码:{}", exchangeContext.getRequestTrackId(), resp.statusCode().value());
                         return Flux.error(new LLMProviderUnavailableException("错误响应码，即将尝试切换provider后重试"));
                     }
                 })
@@ -234,6 +237,8 @@ public class ProxyExchangeAdvisor implements StreamAdvisor, CallAdvisor {
                      * Client-side timeouts：WebClientRequestException: Connection timed out
                      * Invalid URI or header configurations：WebClientRequestException: Invalid scheme [xxx]
                     */
+                    log.error("[{}] 调用下游报错:", exchangeContext.getRequestTrackId(), throwable);
+
                     if (throwable instanceof WebClientRequestException) {
                         return new LLMProviderUnavailableException("请求失败，即将尝试切换provider后重试", throwable);
                     }
