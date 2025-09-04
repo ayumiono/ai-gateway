@@ -34,7 +34,7 @@ public class WebClientConfig {
         // 配置HTTP客户端
         HttpClient httpClient = HttpClient.create(provider)
                 .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 5000)
-                .responseTimeout(Duration.ofSeconds(120))//FIXME
+                .responseTimeout(Duration.ofSeconds(360))//FIXME
                 .doOnConnected(conn -> conn
                         .addHandlerLast(new ReadTimeoutHandler(360))//FIXME
                         .addHandlerLast(new WriteTimeoutHandler(5)));
