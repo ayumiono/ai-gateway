@@ -36,7 +36,7 @@ public class WebClientConfig {
                 .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 5000)
                 .responseTimeout(Duration.ofSeconds(120))//FIXME
                 .doOnConnected(conn -> conn
-                        .addHandlerLast(new ReadTimeoutHandler(120))//FIXME
+                        .addHandlerLast(new ReadTimeoutHandler(360))//FIXME
                         .addHandlerLast(new WriteTimeoutHandler(5)));
 
         // 构建WebClient实例
